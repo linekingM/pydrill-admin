@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PyDrill 题库管理台 (Admin 纯静态版)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +16,7 @@
           PyDrill 题库审查管理台
           <span class="badge-v2">纯静态版</span>
         </h1>
-        <p>免服务端 · 本地草稿 · 实时审查 · 原地编辑 · 导入导出</p>
+        <p>免服务端 · 快照对比 · 精准筛选 · 原地审改 · 一键复制反馈</p>
       </div>
 
       <div class="header-stats" id="headerStats">
@@ -27,26 +28,41 @@
 
       <div class="header-actions">
         <span class="draft-indicator" id="draftIndicator">📄 加载中...</span>
-        <button class="btn btn-sm" id="btnClearDraft" title="清除保存在浏览器中的工作副本">
-          🗑️ 清除本地草稿
+        <button class="btn btn-sm" id="btnClearDraft" title="清除保存在浏览器中的工作副本并载入最新快照">
+          🗑️ 清草稿
         </button>
         <button class="btn btn-sm" id="btnToggleTagPanel">
-          🏷️ 标签看板 <span id="tagPanelArrow">▼</span>
+          🏷️ 标签看板 <span id="tagPanelArrow">▶</span>
         </button>
         <button class="btn btn-sm" id="btnOpenImportModal">
-          📥 导入数据
+          📥 导入
         </button>
         <button class="btn btn-sm" id="btnExportFull" title="下载内存中完整题库 JSON">
           📦 导出整库
         </button>
-        <button class="btn btn-sm btn-primary" id="btnRefresh" title="重新从本地或草稿载入">
-          🔄 重新加载
+        <button class="btn btn-sm btn-primary" id="btnRefresh" title="强制拉取线上最新快照（若有未导出草稿会先提示）">
+          🔄 拉取最新
         </button>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- 线上快照更新提醒横幅 -->
+    <div class="snapshot-banner" id="snapshotUpdateBanner" style="display: none;">
+      <div class="banner-icon">🔔</div>
+      <div class="banner-content">
+        <div class="banner-title">检测到线上已推送更新的题库快照！</div>
+        <div class="banner-desc" id="snapshotUpdateDesc">
+          当前页面加载的是你浏览器本地的旧草稿，可能看不到最新推送的修改或新题。
+        </div>
+      </div>
+      <div class="banner-actions">
+        <button class="btn btn-sm btn-primary" id="btnLoadLatestSnapshot">⚡ 切换为最新线上快照</button>
+        <button class="btn btn-sm" id="btnDismissSnapshotBanner">暂不切换</button>
+      </div>
+    </div>
+
     <!-- 离线/跨域文件加载失败引导横幅 -->
     <div class="offline-banner" id="offlineBanner" style="display: none;">
       <div class="banner-icon">⚠️</div>
@@ -65,22 +81,24 @@
       </div>
     </div>
 
-    <!-- 标签看板 (实时内存计算) -->
+    <!-- 标签看板 (实时内存计算，默认折叠以节省审题空间) -->
     <section class="card-panel" id="tagPanel">
-      <div class="panel-title-bar">
+      <div class="panel-title-bar" style="margin-bottom: 0;">
         <div class="panel-title">
-          <span>📊 知识点标签权重与分布看板 (实时内存计算)</span>
+          <span>📊 知识点标签权重与分布看板</span>
           <span class="form-tip" id="tagSummaryTip">计算中...</span>
         </div>
         <div style="display: flex; gap: 8px;">
           <button class="btn btn-sm" id="btnClearTagFilter">清空标签筛选</button>
         </div>
       </div>
-      <div class="form-tip" style="margin-bottom: 8px;">
-        💡 点击标签卡片可快速筛选；橙色为欠频优先出题，灰蓝色为已超份额。按住 Ctrl 或连续点击可组合交集筛选。
-      </div>
-      <div class="tag-stats-grid" id="tagStatsGrid">
-        <!-- 标签卡片动态插入 -->
+      <div id="tagPanelBody" style="display: none; margin-top: 10px;">
+        <div class="form-tip" style="margin-bottom: 8px;">
+          💡 点击标签卡片可快速筛选；橙色为欠频优先出题，灰蓝色为已超份额。按住 Ctrl 或连续点击可组合交集筛选。
+        </div>
+        <div class="tag-stats-grid" id="tagStatsGrid">
+          <!-- 标签卡片动态插入 -->
+        </div>
       </div>
     </section>
 
@@ -95,28 +113,34 @@
           <button class="btn btn-sm status-filter-btn" data-status="verified">已通过</button>
         </div>
 
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input type="text" id="searchInput" class="search-input" placeholder="按 题号 (如 q001)、题干、代码、选项、解析、改动备注搜索...">
+        <div class="filter-group">
+          <span class="filter-label">范围:</span>
+          <select id="scopeFilter" class="btn btn-sm">
+            <option value="all">全部范围</option>
+            <option value="prod">🌐 仅正式站</option>
+            <option value="v2_only">🧪 仅v2未上线</option>
+            <option value="official">📚 仅8个正式科目</option>
+            <option value="non_official">⚠️ 非8科候选</option>
+          </select>
         </div>
 
-        <button class="btn btn-sm" id="btnResetAllFilters" title="清空所有筛选并恢复默认">🔄 重置全部筛选</button>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="按题号(q104)、短标题、小节、题干、代码、选项、解析、改动备注(Gate1)搜索...">
+        </div>
+
+        <button class="btn btn-sm" id="btnResetAllFilters" title="清空所有筛选并恢复默认">🔄 重置筛选</button>
       </div>
 
       <div class="toolbar-row">
         <div class="filter-group">
-          <span class="filter-label">来源:</span>
-          <select id="sourceFilter" class="btn btn-sm"><option value="all">全部来源</option></select>
+          <span class="filter-label">科目:</span>
+          <select id="topicFilter" class="btn btn-sm"><option value="all">全部科目</option></select>
         </div>
 
         <div class="filter-group">
-          <span class="filter-label">入库:</span>
-          <select id="addedAtFilter" class="btn btn-sm"><option value="all">全部入库日期</option></select>
-        </div>
-
-        <div class="filter-group">
-          <span class="filter-label">Topic:</span>
-          <select id="topicFilter" class="btn btn-sm"><option value="all">全部 Topic</option></select>
+          <span class="filter-label">小节:</span>
+          <select id="subtopicFilter" class="btn btn-sm"><option value="all">全部小节</option></select>
         </div>
 
         <div class="filter-group">
@@ -127,6 +151,16 @@
         <div class="filter-group">
           <span class="filter-label">难度:</span>
           <select id="difficultyFilter" class="btn btn-sm"><option value="all">全部难度</option></select>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">来源:</span>
+          <select id="sourceFilter" class="btn btn-sm"><option value="all">全部来源</option></select>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">入库:</span>
+          <select id="addedAtFilter" class="btn btn-sm"><option value="all">全部日期</option></select>
         </div>
 
         <div class="filter-group">
@@ -141,10 +175,10 @@
 
       <div class="toolbar-row">
         <div class="filter-group">
-          <span class="filter-label">题号范围:</span>
-          <input type="text" id="idRangeStart" class="range-input" placeholder="起 (如 q100)">
+          <span class="filter-label">题号:</span>
+          <input type="text" id="idRangeStart" class="range-input" placeholder="起 (q100)">
           <span style="color:var(--muted);font-size:12px;">至</span>
-          <input type="text" id="idRangeEnd" class="range-input" placeholder="止 (如 q130)">
+          <input type="text" id="idRangeEnd" class="range-input" placeholder="止 (q130)">
         </div>
 
         <div class="filter-group">
@@ -152,15 +186,19 @@
           <select id="sortFilter" class="btn btn-sm">
             <option value="id_asc">题号升序</option>
             <option value="id_desc">题号降序</option>
+            <option value="edited_desc">最近改动新→旧</option>
             <option value="added_desc">入库日期新→旧</option>
             <option value="added_asc">入库日期旧→新</option>
           </select>
         </div>
 
         <div class="batch-actions" style="margin-left: auto;">
-          <button class="btn btn-sm" id="btnSelectAllFiltered" title="全选当前筛选出的所有题目">☑️ 全选当前筛选</button>
-          <button class="btn btn-sm" id="btnClearSelection" title="清空已选中的所有题目">◻️ 清空选择</button>
-          <button class="btn btn-sm btn-success" id="btnBatchApprove" disabled title="将选中的题目批量审核通过">✓ 批量审核通过 (0)</button>
+          <button class="btn btn-sm" id="btnSelectAllFiltered" title="全选当前筛选出的所有题目">☑️ 全选筛选</button>
+          <button class="btn btn-sm" id="btnClearSelection" title="清空已选中的所有题目">◻️ 清空</button>
+          <button class="btn btn-sm btn-success" id="btnBatchApprove" disabled title="将选中的题目批量审核通过">✓ 批量通过 (0)</button>
+          <button class="btn btn-sm btn-primary" id="btnCopyReviewFeedback" title="将本轮审核通过与留意见的题目整理为精简文本，直接粘贴发给 AI">
+            📋 复制审核反馈发给AI <span id="feedbackChangeBadge"></span>
+          </button>
         </div>
       </div>
 
@@ -174,8 +212,11 @@
       <div class="toolbar-footer-row">
         <span id="resultCountText">正在载入题目列表...</span>
         <div class="export-actions">
+          <button class="btn btn-sm" id="btnCopyFilterLink" title="复制带当前筛选参数的直达链接">
+            🔗 复制当前筛选链接
+          </button>
           <button class="btn btn-sm" id="btnExportFiltered" title="导出当前筛选出的题目为 JSON">
-            📤 导出当前筛选 (<span id="filteredExportCount">0</span>题)
+            📤 导出筛选 (<span id="filteredExportCount">0</span>题)
           </button>
           <button class="btn btn-sm" id="btnExportFullToolbar" title="导出内存中全部题目为 JSON">
             📦 导出整库
@@ -198,18 +239,53 @@
         <button class="btn btn-sm" id="btnCloseEditModal">✕</button>
       </div>
       <div class="modal-body">
-        <div style="display: flex; gap: 14px; flex-wrap: wrap;">
-          <div class="form-group" style="width: 140px;">
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <div class="form-group" style="width: 110px;">
             <label class="form-label">题号 ID</label>
             <input type="text" id="editQid" class="form-control" readonly style="background: var(--surface-alt); font-weight: bold;">
           </div>
-          <div class="form-group" style="flex: 1; min-width: 180px;">
-            <label class="form-label">旧分类 Topic</label>
-            <input type="text" id="editTopic" class="form-control" placeholder="如: 字符串/循环">
+          <div class="form-group" style="flex: 2; min-width: 220px;">
+            <label class="form-label">
+              <span>短标题 Title (≤14字)</span>
+              <span class="form-tip" id="editTitleLenTip">0/14</span>
+            </label>
+            <input type="text" id="editTitle" class="form-control" placeholder="如：星号解包元组得到列表">
           </div>
-          <div class="form-group" style="width: 160px;">
+          <div class="form-group" style="flex: 1; min-width: 150px;">
+            <label class="form-label">科目 Topic</label>
+            <input type="text" id="editTopic" class="form-control" list="topicDatalist" placeholder="如：字符串/循环">
+            <datalist id="topicDatalist"></datalist>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <div class="form-group" style="flex: 2; min-width: 180px;">
+            <label class="form-label">小节 Subtopic (每节 ≤10 题)</label>
+            <input type="text" id="editSubtopic" class="form-control" list="subtopicDatalist" placeholder="如：元组基础">
+            <datalist id="subtopicDatalist"></datalist>
+          </div>
+          <div class="form-group" style="width: 140px;">
+            <label class="form-label">题型 Type</label>
+            <select id="editType" class="form-control">
+              <option value="">未设置</option>
+              <option value="输出判断">输出判断</option>
+              <option value="报错判断">报错判断</option>
+              <option value="代码补全">代码补全</option>
+              <option value="概念理解">概念理解</option>
+            </select>
+          </div>
+          <div class="form-group" style="width: 130px;">
+            <label class="form-label">难度 Difficulty</label>
+            <select id="editDifficulty" class="form-control">
+              <option value="">未设置</option>
+              <option value="1">1 · 基础概念</option>
+              <option value="2">2 · 常见坑</option>
+              <option value="3">3 · 综合</option>
+            </select>
+          </div>
+          <div class="form-group" style="width: 130px;">
             <label class="form-label">动画 ID (可空)</label>
-            <input type="text" id="editAnimationId" class="form-control" placeholder="null 或 动画编号">
+            <input type="text" id="editAnimationId" class="form-control" placeholder="null">
           </div>
         </div>
 
@@ -234,9 +310,6 @@
             <button class="btn btn-sm" id="btnCopyCodeInModal">📋 复制代码</button>
           </div>
           <textarea id="editCode" class="form-control code-editor" placeholder="# 请输入 Python 代码片段"></textarea>
-          <div class="form-tip" style="margin-top: 4px;">
-            💡 静态版无法在浏览器直接执行 Python；请复制代码到本地终端使用 python3 验证输出。
-          </div>
         </div>
 
         <div class="form-group">
@@ -246,30 +319,22 @@
           </label>
           <div class="options-edit-grid">
             <div class="opt-edit-row">
-              <label class="opt-radio-wrap">
-                <input type="radio" name="editAnswer" value="A"> A
-              </label>
+              <label class="opt-radio-wrap"><input type="radio" name="editAnswer" value="A"> A</label>
               <input type="text" id="editOptTextA" class="form-control" style="flex: 2;" placeholder="选项 A 文本">
               <input type="text" id="editOptHintA" class="form-control" style="flex: 3;" placeholder="选项 A 提示 (hint)">
             </div>
             <div class="opt-edit-row">
-              <label class="opt-radio-wrap">
-                <input type="radio" name="editAnswer" value="B"> B
-              </label>
+              <label class="opt-radio-wrap"><input type="radio" name="editAnswer" value="B"> B</label>
               <input type="text" id="editOptTextB" class="form-control" style="flex: 2;" placeholder="选项 B 文本">
               <input type="text" id="editOptHintB" class="form-control" style="flex: 3;" placeholder="选项 B 提示 (hint)">
             </div>
             <div class="opt-edit-row">
-              <label class="opt-radio-wrap">
-                <input type="radio" name="editAnswer" value="C"> C
-              </label>
+              <label class="opt-radio-wrap"><input type="radio" name="editAnswer" value="C"> C</label>
               <input type="text" id="editOptTextC" class="form-control" style="flex: 2;" placeholder="选项 C 文本">
               <input type="text" id="editOptHintC" class="form-control" style="flex: 3;" placeholder="选项 C 提示 (hint)">
             </div>
             <div class="opt-edit-row">
-              <label class="opt-radio-wrap">
-                <input type="radio" name="editAnswer" value="D"> D
-              </label>
+              <label class="opt-radio-wrap"><input type="radio" name="editAnswer" value="D"> D</label>
               <input type="text" id="editOptTextD" class="form-control" style="flex: 2;" placeholder="选项 D 文本">
               <input type="text" id="editOptHintD" class="form-control" style="flex: 3;" placeholder="选项 D 提示 (hint)">
             </div>
@@ -292,6 +357,37 @@
       <div class="modal-footer">
         <button class="btn" id="btnCancelEdit">取消</button>
         <button class="btn btn-primary" id="btnSaveEdit">💾 保存修改 (自动+1版本并待审)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快捷留意见/退回模态框 -->
+  <div class="modal-overlay" id="feedbackModal" style="display: none;">
+    <div class="modal-card" style="max-width: 540px;">
+      <div class="modal-header">
+        <h2 id="feedbackModalTitle">💬 留意见 / 退回修改</h2>
+        <button class="btn btn-sm" id="btnCloseFeedbackModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">快捷标签（点击填入）</label>
+          <div class="quick-feedback-chips" id="quickFeedbackChips">
+            <button type="button" class="btn btn-sm quick-chip" data-text="干扰项太水，需要更有迷惑性">干扰项太水</button>
+            <button type="button" class="btn btn-sm quick-chip" data-text="解析偏啰嗦/没讲透，再精炼">解析需精炼</button>
+            <button type="button" class="btn btn-sm quick-chip" data-text="题干表述不够严谨/有歧义">题干有歧义</button>
+            <button type="button" class="btn btn-sm quick-chip" data-text="与已有题目考点重复，建议换题">考点重复</button>
+            <button type="button" class="btn btn-sm quick-chip" data-text="难度或小节归类需要调整">难度/小节需调</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">具体修改意见</label>
+          <textarea id="feedbackInput" class="form-control" rows="3" placeholder="写下你希望怎么改，保存后点工具条「复制审核反馈发给AI」即可一次性发我"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnClearFeedback">清空意见</button>
+        <button class="btn" id="btnCancelFeedback">取消</button>
+        <button class="btn btn-primary" id="btnSaveFeedback">💾 保存意见</button>
       </div>
     </div>
   </div>

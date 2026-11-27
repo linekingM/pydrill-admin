@@ -1,0 +1,241 @@
+{
+  "questionCount": 167,
+  "totalTagHits": 300,
+  "totalWeight": 74,
+  "tags": [
+    {
+      "id": "loop",
+      "name": "循环",
+      "weight": 5,
+      "tier": "must",
+      "actualCount": 19,
+      "expectedShare": 20.27,
+      "deficit": 1.27
+    },
+    {
+      "id": "list",
+      "name": "列表",
+      "weight": 5,
+      "tier": "must",
+      "actualCount": 28,
+      "expectedShare": 20.27,
+      "deficit": -7.73
+    },
+    {
+      "id": "str",
+      "name": "字符串",
+      "weight": 4,
+      "tier": "must",
+      "actualCount": 23,
+      "expectedShare": 16.22,
+      "deficit": -6.78
+    },
+    {
+      "id": "if",
+      "name": "条件分支",
+      "weight": 4,
+      "tier": "must",
+      "actualCount": 15,
+      "expectedShare": 16.22,
+      "deficit": 1.22
+    },
+    {
+      "id": "slice",
+      "name": "切片",
+      "weight": 4,
+      "tier": "must",
+      "actualCount": 20,
+      "expectedShare": 16.22,
+      "deficit": -3.78
+    },
+    {
+      "id": "dict",
+      "name": "字典",
+      "weight": 4,
+      "tier": "must",
+      "actualCount": 19,
+      "expectedShare": 16.22,
+      "deficit": -2.78
+    },
+    {
+      "id": "func",
+      "name": "函数",
+      "weight": 4,
+      "tier": "must",
+      "actualCount": 24,
+      "expectedShare": 16.22,
+      "deficit": -7.78
+    },
+    {
+      "id": "mutable_ref",
+      "name": "可变对象与引用",
+      "weight": 4,
+      "tier": "must",
+      "actualCount": 18,
+      "expectedShare": 16.22,
+      "deficit": -1.78
+    },
+    {
+      "id": "ops",
+      "name": "运算符与表达式",
+      "weight": 3,
+      "tier": "common",
+      "actualCount": 14,
+      "expectedShare": 12.16,
+      "deficit": -1.84
+    },
+    {
+      "id": "assign",
+      "name": "变量与赋值",
+      "weight": 3,
+      "tier": "common",
+      "actualCount": 7,
+      "expectedShare": 12.16,
+      "deficit": 5.16
+    },
+    {
+      "id": "tuple",
+      "name": "元组",
+      "weight": 3,
+      "tier": "common",
+      "actualCount": 10,
+      "expectedShare": 12.16,
+      "deficit": 2.16
+    },
+    {
+      "id": "default_arg",
+      "name": "默认参数",
+      "weight": 3,
+      "tier": "common",
+      "actualCount": 6,
+      "expectedShare": 12.16,
+      "deficit": 6.16
+    },
+    {
+      "id": "scope",
+      "name": "作用域",
+      "weight": 3,
+      "tier": "common",
+      "actualCount": 12,
+      "expectedShare": 12.16,
+      "deficit": 0.16
+    },
+    {
+      "id": "range",
+      "name": "range",
+      "weight": 3,
+      "tier": "common",
+      "actualCount": 5,
+      "expectedShare": 12.16,
+      "deficit": 7.16
+    },
+    {
+      "id": "enumerate",
+      "name": "enumerate",
+      "weight": 2,
+      "tier": "common",
+      "actualCount": 1,
+      "expectedShare": 8.11,
+      "deficit": 7.11
+    },
+    {
+      "id": "str_methods",
+      "name": "字符串方法",
+      "weight": 3,
+      "tier": "common",
+      "actualCount": 11,
+      "expectedShare": 12.16,
+      "deficit": 1.16
+    },
+    {
+      "id": "list_methods",
+      "name": "列表方法",
+      "weight": 3,
+      "tier": "common",
+      "actualCount": 9,
+      "expectedShare": 12.16,
+      "deficit": 3.16
+    },
+    {
+      "id": "set",
+      "name": "集合",
+      "weight": 2,
+      "tier": "rare",
+      "actualCount": 3,
+      "expectedShare": 8.11,
+      "deficit": 5.11
+    },
+    {
+      "id": "comprehension",
+      "name": "推导式",
+      "weight": 2,
+      "tier": "rare",
+      "actualCount": 5,
+      "expectedShare": 8.11,
+      "deficit": 3.11
+    },
+    {
+      "id": "exception",
+      "name": "异常处理",
+      "weight": 2,
+      "tier": "rare",
+      "actualCount": 23,
+      "expectedShare": 8.11,
+      "deficit": -14.89
+    },
+    {
+      "id": "unpack",
+      "name": "解包",
+      "weight": 2,
+      "tier": "rare",
+      "actualCount": 3,
+      "expectedShare": 8.11,
+      "deficit": 5.11
+    },
+    {
+      "id": "truthiness",
+      "name": "None与真假值",
+      "weight": 2,
+      "tier": "rare",
+      "actualCount": 8,
+      "expectedShare": 8.11,
+      "deficit": 0.11
+    },
+    {
+      "id": "class",
+      "name": "类与对象",
+      "weight": 1,
+      "tier": "deferred",
+      "actualCount": 15,
+      "expectedShare": 4.05,
+      "deficit": -10.95
+    },
+    {
+      "id": "file_io",
+      "name": "文件读写",
+      "weight": 1,
+      "tier": "deferred",
+      "actualCount": 1,
+      "expectedShare": 4.05,
+      "deficit": 3.05
+    },
+    {
+      "id": "import",
+      "name": "模块导入",
+      "weight": 1,
+      "tier": "deferred",
+      "actualCount": 1,
+      "expectedShare": 4.05,
+      "deficit": 3.05
+    },
+    {
+      "id": "generator",
+      "name": "生成器与迭代器",
+      "weight": 1,
+      "tier": "deferred",
+      "actualCount": 0,
+      "expectedShare": 4.05,
+      "deficit": 4.05
+    }
+  ]
+}

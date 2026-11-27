@@ -3113,9 +3113,9 @@
     "animationId": null,
     "status": "needs_review",
     "revised": true,
-    "revision": 3,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：code,options,explanation",
+    "revision": 4,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1黄级复核：深浅拷贝代码补全质量优秀，标记复核通过候选待确认",
     "type": "代码补全",
     "difficulty": 2,
     "subtopic": "同一性与拷贝",
@@ -4088,42 +4088,42 @@
     "id": "q091",
     "title": "raise主动抛出异常",
     "topic": "异常处理",
-    "stem": "在横线处填入下列哪个关键字，能让控制台输出 年龄无效？",
-    "code": "def check_age(age):\n    if age < 0:\n        ____ ValueError(\"年龄无效\")\n    return \"有效\"\n\ntry:\n    check_age(-1)\nexcept ValueError as e:\n    print(e)",
+    "stem": "在横线处填入下列哪个关键字，能让控制台输出 密码太短？",
+    "code": "def check_pwd(pwd):\n    if len(pwd) < 6:\n        ____ ValueError(\"密码太短\")\n    return \"通过\"\n\ntry:\n    check_pwd(\"123\")\nexcept ValueError as e:\n    print(e)",
     "options": [
       {
         "key": "A",
         "text": "raise",
-        "hint": "raise用于主动抛出异常"
+        "hint": "raise 用于主动抛出异常"
       },
       {
         "key": "B",
         "text": "throw",
-        "hint": "throw不是关键字会语法报错"
+        "hint": "Python 没有 throw 关键字，会报语法错"
       },
       {
         "key": "C",
         "text": "return",
-        "hint": "return仅返回值不触发捕获"
+        "hint": "return 只是把异常对象当普通值返回"
       },
       {
         "key": "D",
         "text": "assert",
-        "hint": "assert断言真值不触发异常"
+        "hint": "assert 后接异常实例为真，不会触发报错"
       }
     ],
     "answer": "A",
-    "explanation": "答案是 A，输出 `年龄无效`。在 Python 中，主动引发异常需要使用 `raise` 关键字。函数内部执行 `raise ValueError(\"年龄无效\")` 后，会立即中断当前函数的执行并向外抛出异常，随后被外层的 `except ValueError as e` 成功捕获，`print(e)` 打印出错误提示。选项 B 的 `throw` 是其他语言（如 Java、JavaScript）的关键字，在 Python 中并非有效关键字，填入会报语法错误；`return` 只是将异常对象作为普通值返回，不会触发异常捕获机制；`assert` 断言非空对象时为真，不会触发异常。易错点：受其他编程语言影响，初学者容易误将 `raise` 写成 `throw`。",
+    "explanation": "答案是 A，输出 `密码太短`。在 Python 中，主动引发异常使用 `raise` 关键字。执行 `raise ValueError(\"密码太短\")` 后，函数立即中断并向外抛出异常，被外层 `except ValueError as e` 捕获，`print(e)` 打印消息文本。选项 B 的 `throw` 是 Java/JS 等语言的关键字，在 Python 中会报 `SyntaxError`；`return` 仅把异常对象作为普通返回值传出；`assert ValueError(...)` 因为异常实例为真值，断言通过不会报错。易错点：受其他语言影响误写成 `throw`。",
     "tags": [
       "异常处理",
       "函数"
     ],
     "animationId": null,
-    "status": "verified",
-    "revised": false,
-    "revision": 0,
-    "lastEditedAt": "2026-10-11T18:44:36+08:00",
-    "editNote": "",
+    "status": "needs_review",
+    "revised": true,
+    "revision": 1,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1红级去重：与q040代码骨架相似度0.888，更换为密码校验场景，保留raise补全考点",
     "type": "代码补全",
     "difficulty": 1,
     "subtopic": "异常抛出与自定义",
@@ -4374,22 +4374,22 @@
       {
         "key": "A",
         "text": "None",
-        "hint": "price被成功赋值为80而非None"
+        "hint": "int(\"80\") 成功赋值，不是 None"
       },
       {
         "key": "B",
         "text": "0",
-        "hint": "未发生异常时except分支不会执行"
+        "hint": "没有发生异常，except 分支被跳过"
       },
       {
         "key": "C",
         "text": "报错：ValueError",
-        "hint": "字符串80可正常转为整数不报错"
+        "hint": "\"80\" 是合法数字字符串，转换不会报错"
       },
       {
         "key": "D",
         "text": "80",
-        "hint": "转换成功且无异常时跳过except"
+        "hint": "try 顺利执行完毕，跳过 except 输出 80"
       }
     ],
     "answer": "D",
@@ -4399,10 +4399,10 @@
     "difficulty": 1,
     "subtopic": "异常捕获与匹配",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：options,answer,explanation",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1黄级精修：精炼选项hint表达，待审收口",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
@@ -4488,13 +4488,13 @@
     "explanation": "答案是 D，输出 `ScoreError`。自定义异常 `ScoreError` 继承自 `Exception`，所以 `except Exception` 能接住它，程序不会崩溃。但 `e` 仍然是当初抛出的那个 `ScoreError` 对象，`type(e).__name__` 得到的是它自己的类名，而不是父类名。易错点：以为被父类捕获后类型就变成了父类。",
     "animationId": null,
     "type": "输出判断",
-    "difficulty": 1,
+    "difficulty": 2,
     "subtopic": "异常抛出与自定义",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：title,code,options,answer,explanation,type",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1黄级精修：难度由1校正为2，确认考点与解析质量",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
@@ -4577,16 +4577,16 @@
       }
     ],
     "answer": "D",
-    "explanation": "答案是 D，输出 `A01 0`。`StockError` 继承自 `Exception`，在 `__init__` 构造方法中接收 `code` 和 `count` 并绑定到实例属性上；当执行 `raise StockError(\"A01\", 0)` 时，创建并抛出了包含这两个属性的异常对象；外层 `except StockError as e` 捕获到该实例并赋值给变量 `e`，通过 `e.code` 和 `e.count` 访问属性，`print` 输出以空格分隔的 `A01 0`。易错点：初学者容易误以为异常类不能像普通类那样添加自定义属性，或者误以为打印属性会带上类名。",
+    "explanation": "答案是 D，输出 `A01 0`。`StockError` 继承自 `Exception`，在 `__init__` 中把 `code` 和 `count` 绑定为实例属性。执行 `raise StockError(\"A01\", 0)` 抛出该实例后，外层 `except StockError as e` 捕获到它，通过 `e.code` 和 `e.count` 即可直接读取属性，输出 `A01 0`（工程实践中通常还会补一句 `super().__init__(...)` 方便直接打印异常消息）。易错点：误以为异常类不能像普通类一样携带自定义属性。",
     "animationId": null,
     "type": "输出判断",
     "difficulty": 2,
     "subtopic": "异常抛出与自定义",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：options,answer,explanation",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1黄级精修：补充super().__init__工程实践说明，待审收口",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
@@ -4603,22 +4603,22 @@
       {
         "key": "A",
         "text": "None",
-        "hint": "函数已显式返回total值非None"
+        "hint": "函数已执行 return total，不是返回 None"
       },
       {
         "key": "B",
         "text": "120",
-        "hint": "return后的翻倍代码不会被执行"
+        "hint": "return 后的翻倍语句根本不会执行"
       },
       {
         "key": "C",
         "text": "100",
-        "hint": "先加10得到60而非100"
+        "hint": "50 加 10 得 60，且后续乘法不会执行"
       },
       {
         "key": "D",
         "text": "60",
-        "hint": "执行return立即结束函数输出60"
+        "hint": "执行到 return 立即结束函数并返回 60"
       }
     ],
     "answer": "D",
@@ -4628,10 +4628,10 @@
     "difficulty": 1,
     "subtopic": "函数定义与返回值",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：options,answer,explanation",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1黄级精修：优化选项hint表达，待审收口",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
@@ -4649,81 +4649,81 @@
       {
         "key": "A",
         "text": "print(price * count)",
-        "hint": "打印后无返回值导致额外输出None"
+        "hint": "只打印不返回，total 会是 None"
       },
       {
         "key": "B",
-        "text": "return price + count",
-        "hint": "加法计算结果为23非预期的60"
+        "text": "total = price * count",
+        "hint": "只赋给局部变量不 return，函数仍返回 None"
       },
       {
         "key": "C",
         "text": "price * count",
-        "hint": "缺少return导致函数默认返回None"
+        "hint": "没有 return，函数默认返回 None"
       },
       {
         "key": "D",
         "text": "return price * count",
-        "hint": "通过return将相乘结果返回输出60"
+        "hint": "用 return 把乘积 60 返回给调用处"
       }
     ],
     "answer": "D",
-    "explanation": "答案是 D，在 Python 中，函数需要通过 `return` 关键字显式将计算结果返回给调用者。填入 `return price * count` 后，函数返回 20 与 3 的乘积 60 并赋给 `total`，最后打印 60。若仅写 `price * count` 或 `print(...)`，函数因没有 `return` 而默认返回 `None`，导致 `total` 为 `None`。易错点：初学者容易误以为写了计算表达式就会自动返回，或者将 `print` 打印混淆为返回值。",
+    "explanation": "答案是 D，输出 `60`。函数必须用 `return` 显式把结果传回调用处。填入 `return price * count` 后，`calc_total(20, 3)` 返回 `60` 并赋给 `total`。A 的 `print(...)` 只在控制台打印，函数本身仍返回 `None`；B 的 `total = price * count` 只是在函数内部建了一个同名局部变量，没有 `return`，外部 `total` 依然拿到 `None`；C 只计算了表达式同样返回 `None`。易错点：误以为函数里给同名变量赋值就能把结果带出来。",
     "animationId": null,
     "type": "代码补全",
     "difficulty": 1,
     "subtopic": "函数定义与返回值",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：options,answer,explanation",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1黄级精修：将选项B升级为“只赋给同名局部变量不return”经典陷阱，并收口待审",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
   {
     "id": "q104",
-    "title": "提前return结束函数",
+    "title": "条件分支漏return",
     "topic": "函数/默认参数",
     "tags": [
       "函数",
-      "解包"
+      "None与真假值"
     ],
-    "stem": "执行以下代码，控制台输出的结果是？",
-    "code": "def first_even(nums):\n    for n in nums:\n        if n % 2 == 0:\n            return n\n    return -1\n\nprint(first_even([3, 7, 8, 10]), first_even([1, 5]))",
+    "stem": "执行以下代码，控制台打印的结果是？",
+    "code": "def check_sign(x):\n    if x > 0:\n        return \"正数\"\n\nprint(check_sign(5), check_sign(-1))",
     "options": [
       {
         "key": "A",
-        "text": "8 10",
-        "hint": "return 后函数立即结束，不会再找 10"
+        "text": "正数 False",
+        "hint": "条件不成立不会自动返回 False，而是 None"
       },
       {
         "key": "B",
-        "text": "-1 -1",
-        "hint": "第一组里有偶数 8，会提前返回"
+        "text": "正数 -1",
+        "hint": "函数不会把未处理的实参原样返回"
       },
       {
         "key": "C",
-        "text": "10 -1",
-        "hint": "找到第一个偶数就返回，不是最后一个"
+        "text": "报错：TypeError",
+        "hint": "分支未写 return 合法，会隐式返回 None"
       },
       {
         "key": "D",
-        "text": "8 -1",
-        "hint": "遇到 8 就 return；第二组没有偶数走到 -1"
+        "text": "正数 None",
+        "hint": "不满足 if 走到函数末尾，默认返回 None"
       }
     ],
     "answer": "D",
-    "explanation": "答案是 D，输出 `8 -1`。`return` 一执行，函数就立即结束，循环也不会再继续。第一次调用遇到 8 是偶数，直接返回 8，后面的 10 根本不会被检查；第二次调用列表里没有偶数，循环正常走完，执行最后的 `return -1`。易错点：以为循环会跑完再返回，或者以为放在循环后面的 `return -1` 总会执行。",
+    "explanation": "答案是 D，输出 `正数 None`。第一次调用 `check_sign(5)` 满足 `x > 0`，执行 `return \"正数\"`；第二次调用 `check_sign(-1)` 不满足条件，跳过 `if` 块并自然执行到函数末尾。在 Python 中，只要函数结束前没有执行任何 `return`，就会隐式返回 `None`。易错点：只在某条 `if` 分支写了 `return` 却漏掉兜底分支时，容易忽略函数会悄悄返回 `None`。",
     "animationId": null,
     "type": "输出判断",
     "difficulty": 2,
     "subtopic": "函数定义与返回值",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：title,stem,code,options,answer,explanation",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1红级替换：原题与q074循环内return找首个偶数几乎重复，原地改为条件分支漏return返回None",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
@@ -4833,22 +4833,22 @@
       {
         "key": "A",
         "text": "7",
-        "hint": "空格也是合法字符占用1长度"
+        "hint": "中间的空格也占 1 个长度，不能漏数"
       },
       {
         "key": "B",
         "text": "6",
-        "hint": "len统计全串非仅统计字母"
+        "hint": "len 统计全部字符，不只统计英文字母"
       },
       {
         "key": "C",
         "text": "8",
-        "hint": "包含6个字母1空格1数字共8"
+        "hint": "6 个字母 + 1 个空格 + 1 个数字，共 8"
       },
       {
         "key": "D",
         "text": "9",
-        "hint": "末尾无额外空格长度并非9"
+        "hint": "字符串不含结束符，总共只有 8 个字符"
       }
     ],
     "answer": "C",
@@ -4858,10 +4858,10 @@
     "difficulty": 1,
     "subtopic": "字符串操作",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：options,answer,explanation",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1黄级精修：优化选项hint表达（补充C语言结束符对比），待审收口",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
@@ -4970,22 +4970,22 @@
       {
         "key": "A",
         "text": "2 85",
-        "hint": "英语是新增的键，对应的值为92"
+        "hint": "已新增键\"英语\"，长度变 3 且对应值为 92"
       },
       {
         "key": "B",
         "text": "2 92",
-        "hint": "新增了键，字典长度应该增加为3"
+        "hint": "新增了一个键值对，字典长度会变为 3"
       },
       {
         "key": "C",
         "text": "报错：KeyError",
-        "hint": "给不存在的键赋值不会报错而是新增"
+        "hint": "读取缺键才报错，给缺键赋值是直接新增"
       },
       {
         "key": "D",
         "text": "3 92",
-        "hint": "给新键赋值新增键值对，长度变为3"
+        "hint": "对新键赋值会新增键值对，长度变为 3"
       }
     ],
     "answer": "D",
@@ -4995,10 +4995,10 @@
     "difficulty": 1,
     "subtopic": "访问与成员检查",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：options,answer,explanation",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1黄级精修：精炼选项hint对比“读报错、写新增”，待审收口",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
@@ -5061,22 +5061,22 @@
       {
         "key": "A",
         "text": "1 80",
-        "hint": "键区分大小写，Tom与tom不会相互覆盖"
+        "hint": "键区分大小写，\"Tom\" 和 \"tom\" 不会覆盖"
       },
       {
         "key": "B",
         "text": "1 90",
-        "hint": "大小写不同为不同键，字典长度应为2"
+        "hint": "大小写不同算两个独立键，长度应为 2"
       },
       {
         "key": "C",
         "text": "2 80",
-        "hint": "查询Tom的值为90，80是tom对应值"
+        "hint": "80 是 \"tom\" 的值，查 \"Tom\" 得到 90"
       },
       {
         "key": "D",
         "text": "2 90",
-        "hint": "键区分大小写，长度为2且取Tom的值"
+        "hint": "键严格区分大小写，共 2 项且 \"Tom\" 为 90"
       }
     ],
     "answer": "D",
@@ -5086,10 +5086,10 @@
     "difficulty": 1,
     "subtopic": "键的特性与哈希",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：options,answer,explanation",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1黄级精修：精炼选项hint表达，待审收口",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
@@ -5322,47 +5322,47 @@
   },
   {
     "id": "q118",
-    "title": "单元素元组要加逗号",
+    "title": "星号解包元组得到列表",
     "topic": "元组/引用",
     "tags": [
       "元组",
       "解包"
     ],
     "stem": "运行以下代码，控制台打印的结果是？",
-    "code": "a = (5)\nb = (5,)\nprint(type(a).__name__, type(b).__name__)",
+    "code": "a, *mid, b = (1, 2, 3, 4)\nprint(mid, type(mid).__name__)",
     "options": [
       {
         "key": "A",
-        "text": "tuple tuple",
-        "hint": "(5) 里的括号只是普通括号"
+        "text": "(2, 3) tuple",
+        "hint": "星号解包永远生成列表，哪怕原对象是元组"
       },
       {
         "key": "B",
-        "text": "int int",
-        "hint": "加了逗号才构成元组"
+        "text": "[2, 3] list",
+        "hint": "*mid 收集剩余元素，结果一定是列表"
       },
       {
         "key": "C",
-        "text": "int tuple",
-        "hint": "逗号才是元组的关键，(5) 仍是整数"
+        "text": "2 int",
+        "hint": "*mid 会把中间剩余元素打包成列表"
       },
       {
         "key": "D",
-        "text": "tuple int",
-        "hint": "两者顺序搞反了"
+        "text": "报错：TypeError",
+        "hint": "元组支持星号解包，语法完全合法"
       }
     ],
-    "answer": "C",
-    "explanation": "答案是 C，输出 `int tuple`。真正创建元组的是逗号，而不是括号。`(5)` 中的括号只起分组作用，结果还是整数 5；`(5,)` 带了逗号，才是只有一个元素的元组。易错点：以为用括号包起来就是元组，写单元素元组时忘了加逗号。",
+    "answer": "B",
+    "explanation": "答案是 B，输出 `[2, 3] list`。在 Python 中，无论被解包的是元组、字符串还是其他可迭代对象，带星号的目标变量（`*mid`）收集到的结果永远是列表（`list`），而不是原容器类型。这里 `a` 得到 `1`，`b` 得到 `4`，中间剩余的 `2` 和 `3` 被装进列表 `[2, 3]`。易错点：看到右侧是元组，就容易误以为 `mid` 也是元组。",
     "animationId": null,
     "type": "输出判断",
-    "difficulty": 1,
+    "difficulty": 2,
     "subtopic": "元组基础",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：title,code,options,answer,explanation",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1红级替换：原题与q020单元素元组完全重复，原地改为星号解包元组返回列表",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
@@ -5414,47 +5414,47 @@
   },
   {
     "id": "q120",
-    "title": "函数形参在函数外部无效",
+    "title": "修改全局列表无需global",
     "topic": "作用域/变量",
     "tags": [
       "作用域",
-      "函数"
+      "可变对象与引用"
     ],
-    "stem": "运行以下代码，控制台输出的结果是？",
-    "code": "def make_label(title):\n    return f\"【{title}】\"\n\nmake_label(\"Python\")\nprint(title)",
+    "stem": "运行以下代码，控制台打印的结果是？",
+    "code": "items = [1, 2]\n\ndef add_item():\n    items.append(3)\n\nadd_item()\nprint(items)",
     "options": [
       {
         "key": "A",
-        "text": "Python",
-        "hint": "形参是局部变量，不会泄露到全局作用域"
+        "text": "[1, 2]",
+        "hint": "append 就地修改了原列表，外部能看到变化"
       },
       {
         "key": "B",
-        "text": "【Python】",
-        "hint": "title是形参名，并非函数的返回值"
+        "text": "[1, 2, 3]",
+        "hint": "读取全局列表并就地修改，无需声明 global"
       },
       {
         "key": "C",
-        "text": "报错：NameError",
-        "hint": "形参仅在函数内有效，外部访问报未定义"
+        "text": "报错：UnboundLocalError",
+        "hint": "未对 items 重新赋值，不会触发此错误"
       },
       {
         "key": "D",
-        "text": "None",
-        "hint": "外部未定义变量直接报错，不会取None"
+        "text": "报错：NameError",
+        "hint": "函数内可直接向上查找全局变量 items"
       }
     ],
-    "answer": "C",
-    "explanation": "答案是 C，会报错 `NameError`。函数的形参 `title` 属于函数内部的局部变量，其作用域仅限于函数体内。调用 `make_label(\"Python\")` 时，`title` 在函数执行期间有效；函数执行结束后局部作用域随即销毁。在函数外部直接访问未定义的全局变量 `title`，会抛出 `NameError: name 'title' is not defined`。易错点：向函数传入实参不会自动在外部创建同名变量。",
+    "answer": "B",
+    "explanation": "答案是 B，输出 `[1, 2, 3]`。`global` 只在函数内要对全局变量「重新赋值绑定」（如 `items = ...`）时才需要。本题中的 `items.append(3)` 只是先读取全局变量 `items` 找到该列表对象，再调用方法就地修改其内容，并没有给变量名 `items` 重新赋值，因此不需要 `global`，也不会触发 `UnboundLocalError`。易错点：混淆「重新绑定变量名」与「就地修改可变对象内容」。",
     "animationId": null,
-    "type": "报错判断",
-    "difficulty": 1,
+    "type": "输出判断",
+    "difficulty": 2,
     "subtopic": "全局与局部变量",
     "status": "needs_review",
-    "revised": false,
-    "revision": 1,
-    "lastEditedAt": "2026-10-22T13:37:34+08:00",
-    "editNote": "按公开题库同步小辛入库时的修改：options,answer,explanation",
+    "revised": true,
+    "revision": 2,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1红级替换：原题与q082函数外访问局部名报NameError高度重复，原地改为就地修改全局列表无需global",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
@@ -5535,16 +5535,16 @@
       }
     ],
     "answer": "C",
-    "explanation": "答案是 C，输出 `品牌:比亚迪`。在 Python 的类方法中，访问实例对象的属性必须通过首个参数 `self`（即 `self.brand`）。如果直接写 `brand`，由于 `show` 方法内部没有局部变量 `brand`，会报错 `NameError`；如果写 `Car.brand`，由于 `brand` 是实例属性而非类属性，会报错 `AttributeError`；而 `this` 是其他编程语言的关键字，在 Python 中未定义会报 `NameError`。",
+    "explanation": "答案是 C，输出 `品牌:比亚迪`。在 Python 的实例方法中，访问实例对象的属性必须通过首个参数 `self`（即 `self.brand`）。如果直接写 `brand`，由于 `show` 方法内部没有局部变量 `brand`，会报错 `NameError`；如果写 `Car.brand`，由于 `brand` 是实例属性而非类属性，会报错 `AttributeError`；而 `this` 是其他编程语言的关键字，在 Python 中未定义会报 `NameError`。",
     "animationId": null,
     "type": "代码补全",
     "difficulty": 1,
     "subtopic": "类属性与实例属性",
-    "status": "verified",
-    "revised": false,
-    "revision": 0,
-    "lastEditedAt": "2026-10-11T21:33:23+08:00",
-    "editNote": "",
+    "status": "needs_review",
+    "revised": true,
+    "revision": 1,
+    "lastEditedAt": "2026-11-27T21:20:00+08:00",
+    "editNote": "Gate1黄级精修：修正解析中“类方法”为准确术语“实例方法”",
     "addedAt": "2026-10-11",
     "source": "Antigravity · gemini-3.8-flash-high"
   },
