@@ -1,9 +1,8 @@
 /**
- * PyDrill 题库后台 (Admin) 纯静态版应用脚本
- * 免服务端 · 快照更新检测 · 8科/小节联动筛选 · 原地审改 · 一键复制审阅反馈
+ * PyDrill 题库审查台 (Admin 纯静态版)
+ * 免服务端 · 5档质量分级(S/A/B/C/D) · 一键删题与撤销 · 折叠高级筛选 · 一键复制反馈
  */
 
-// 常量配置
 const STORAGE_KEY_QUESTIONS = "pydrill_admin_questions_draft";
 const STORAGE_KEY_META = "pydrill_admin_meta";
 
@@ -31,57 +30,63 @@ const SUBTOPIC_ORDER = {
   "异常处理": ["异常捕获与匹配", "流程控制与清理", "异常抛出与自定义"],
 };
 
-// 全局应用状态
+const QUALITY_TIERS = {
+  D: { label: "💀 D · 一眼烂题", short: "💀 D", rank: 0 },
+  C: { label: "⚠️ C · 偏水凑数", short: "⚠️ C", rank: 1 },
+  B: { label: "🔧 B · 瑕瑜互见", short: "🔧 B", rank: 2 },
+  A: { label: "✅ A · 合格可用", short: "✅ A", rank: 3 },
+  S: { label: "🌟 S · 精品好题", short: "🌟 S", rank: 4 },
+};
+
+const VALID_QUALITY_FILTERS = ["all", "CD", "D", "C", "B", "A", "S", "unrated"];
+const VALID_SORTS = ["id_asc", "tier_asc", "tier_desc", "id_desc", "edited_desc", "added_desc", "added_asc"];
+
 const state = {
   questions: [],
   tags: [],
   tagStats: null,
   prodIds: new Set(),
-  remoteSnapshotMap: new Map(), // id -> 远端快照原始题对象（用于生成审核反馈 diff）
+  qualityAudit: {}, // qid -> { tier, score, verdict, tags, reason, suggestion, dupOf, reviewer }
+  qualityMeta: null,
+  deletedIds: new Set(),
+
+  remoteSnapshotMap: new Map(),
   remoteFingerprint: null,
   draftBaseFingerprint: null,
   isDraftLoaded: false,
   draftTime: null,
 
-  // 审阅意见（{ [qid]: "意见文本" }，保存在本地草稿 meta 中）
   reviewFeedbacks: {},
   feedbackTargetQid: null,
 
-  // 筛选与检索
-  filterStatus: "all", // all | needs_review | draft | verified
+  filterStatus: "all", // all | needs_review | draft | verified | deleted
   filterScope: "all", // all | prod | v2_only | official | non_official
-  selectedTags: new Set(), // 组合标签多选 (交集)
-  filterSource: "all", // 来源筛选
-  filterAddedAt: "all", // 入库日期筛选
-  filterTopic: "all", // Topic 筛选
-  filterSubtopic: "all", // 小节筛选
-  filterType: "all", // 题型筛选
-  filterDifficulty: "all", // 难度筛选
-  filterIdStart: "", // 题号范围起
-  filterIdEnd: "", // 题号范围止
-  filterNote: "all", // 备注/标记: all | has_note | marked | has_feedback
-  sortBy: "id_asc", // id_asc | id_desc | edited_desc | added_desc | added_asc
+  filterQuality: "all", // all | CD | D | C | B | A | S | unrated
+  selectedTags: new Set(),
+  filterSource: "all",
+  filterAddedAt: "all",
+  filterTopic: "all",
+  filterSubtopic: "all",
+  filterType: "all",
+  filterDifficulty: "all",
+  filterIdStart: "",
+  filterIdEnd: "",
+  filterNote: "all",
+  sortBy: "id_asc",
   searchKeyword: "",
 
-  // 批量操作勾选
   selectedQuestionIds: new Set(),
-
-  // 编辑模态框状态
   editingQuestion: null,
   editSelectedTags: new Set(),
-
-  // 待导入数据暂存
   pendingImportData: null,
 };
 
-// 标记题关键词（含任一即算标记题）
 const MARKED_NOTE_KEYWORDS = ["重复", "格式", "多选", "多答案"];
 
 function titleCharLen(title) {
   return String(title || "").replace(/\s+/g, "").length;
 }
 
-// 解析题号中的纯数字，如 "q100" -> 100
 function parseIdNumber(val) {
   if (val === null || val === undefined) return null;
   const str = String(val).trim();
@@ -101,7 +106,20 @@ function hasNote(q) {
   return Boolean(q && q.editNote && q.editNote.trim().length > 0);
 }
 
-// 计算题库快照轻量指纹，用于判断远端是否推送了新版本
+function getAuditItem(qid) {
+  return (state.qualityAudit && state.qualityAudit[qid]) || null;
+}
+
+function getQualityRank(qid) {
+  const item = getAuditItem(qid);
+  if (!item || !QUALITY_TIERS[item.tier]) return 5;
+  return QUALITY_TIERS[item.tier].rank;
+}
+
+function getActiveQuestions() {
+  return state.questions.filter((q) => !state.deletedIds.has(q.id));
+}
+
 function computeQuestionsFingerprint(list) {
   if (!Array.isArray(list)) return "";
   let hash = 2166136261;
@@ -115,13 +133,26 @@ function computeQuestionsFingerprint(list) {
   return `${list.length}:${(hash >>> 0).toString(16)}`;
 }
 
-// 题目比较器
 function compareQuestions(a, b, sortBy) {
   const numA = parseIdNumber(a.id) ?? 0;
   const numB = parseIdNumber(b.id) ?? 0;
 
   if (sortBy === "id_desc") return numB - numA;
   if (sortBy === "id_asc") return numA - numB;
+
+  if (sortBy === "tier_asc" || sortBy === "tier_desc") {
+    const rA = getQualityRank(a.id);
+    const rB = getQualityRank(b.id);
+    if (rA !== rB) {
+      if (rA === 5) return 1;
+      if (rB === 5) return -1;
+      return sortBy === "tier_asc" ? rA - rB : rB - rA;
+    }
+    const sA = Number(getAuditItem(a.id)?.score ?? (sortBy === "tier_asc" ? 999 : -1));
+    const sB = Number(getAuditItem(b.id)?.score ?? (sortBy === "tier_asc" ? 999 : -1));
+    if (sA !== sB) return sortBy === "tier_asc" ? sA - sB : sB - sA;
+    return numA - numB;
+  }
 
   if (sortBy === "edited_desc") {
     const tA = a.lastEditedAt ? Date.parse(a.lastEditedAt) : 0;
@@ -148,20 +179,41 @@ function compareQuestions(a, b, sortBy) {
   return numA - numB;
 }
 
-// UI 提示 Toast
-function showToast(message, type = "info") {
+function showToast(message, type = "info", options = null) {
   if (typeof document === "undefined") return;
   const container = document.getElementById("toastContainer");
   if (!container) return;
   const toast = document.createElement("div");
   toast.className = `toast ${type}`;
-  toast.textContent = message;
-  container.appendChild(toast);
-  setTimeout(() => {
+
+  const msgSpan = document.createElement("span");
+  msgSpan.textContent = message;
+  toast.appendChild(msgSpan);
+
+  let dismissed = false;
+  const removeToast = () => {
+    if (dismissed) return;
+    dismissed = true;
     toast.style.opacity = "0";
     toast.style.transform = "translateY(10px)";
-    setTimeout(() => toast.remove(), 250);
-  }, 3000);
+    setTimeout(() => toast.remove(), 220);
+  };
+
+  if (options && options.actionLabel && typeof options.onAction === "function") {
+    const actionBtn = document.createElement("button");
+    actionBtn.type = "button";
+    actionBtn.className = "toast-undo-btn";
+    actionBtn.textContent = options.actionLabel;
+    actionBtn.onclick = () => {
+      options.onAction();
+      removeToast();
+    };
+    toast.appendChild(actionBtn);
+  }
+
+  container.appendChild(toast);
+  const duration = (options && options.duration) || 3000;
+  setTimeout(removeToast, duration);
 }
 
 function escapeHtml(str) {
@@ -191,15 +243,16 @@ function formatTime(isoStr) {
 }
 
 function updateDraftIndicator() {
+  if (typeof document === "undefined") return;
   const indicator = document.getElementById("draftIndicator");
   if (!indicator) return;
   if (state.isDraftLoaded) {
     indicator.className = "draft-indicator active";
-    indicator.innerHTML = `📝 本地草稿 (${formatTime(state.draftTime)})`;
+    indicator.innerHTML = `📝 草稿 (${formatTime(state.draftTime)})`;
     indicator.title = "当前正在使用保存在浏览器本地的修改草稿";
   } else {
     indicator.className = "draft-indicator clean";
-    indicator.innerHTML = "📄 最新线上快照";
+    indicator.innerHTML = "📄 线上快照";
     indicator.title = "当前直接使用 ./data/questions.json 最新线上快照";
   }
 }
@@ -211,6 +264,7 @@ function saveDraftToStorage() {
       updatedAt: new Date().toISOString(),
       baseFingerprint: state.draftBaseFingerprint || state.remoteFingerprint || null,
       reviewFeedbacks: state.reviewFeedbacks || {},
+      deletedIds: Array.from(state.deletedIds),
     };
     localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(state.questions));
     localStorage.setItem(STORAGE_KEY_META, JSON.stringify(meta));
@@ -251,17 +305,34 @@ function clearStorageDraft() {
   state.draftTime = null;
   state.draftBaseFingerprint = null;
   state.reviewFeedbacks = {};
+  state.deletedIds = new Set();
   updateDraftIndicator();
   updateFeedbackBadge();
 }
 
-// 计算本轮与远端快照的审核变更汇总
+// 计算本轮审阅决策汇总（删除 / 审核通过 / 留意见 / 编辑）
 function collectReviewDecisions() {
+  const qMap = new Map(state.questions.map((q) => [q.id, q]));
+  const deleted = [];
+  for (const qid of state.deletedIds) {
+    const q = qMap.get(qid);
+    if (!q) continue;
+    const audit = getAuditItem(qid);
+    deleted.push({
+      id: qid,
+      title: q.title || "",
+      inProd: state.prodIds.has(qid),
+      tier: audit ? audit.tier : null,
+    });
+  }
+  deleted.sort((a, b) => (parseIdNumber(a.id) ?? 0) - (parseIdNumber(b.id) ?? 0));
+
   const approved = [];
   const feedbacks = [];
   const edited = [];
 
   for (const q of state.questions) {
+    if (state.deletedIds.has(q.id)) continue;
     const remote = state.remoteSnapshotMap.get(q.id);
     const fb = (state.reviewFeedbacks[q.id] || "").trim();
     if (fb) {
@@ -280,15 +351,16 @@ function collectReviewDecisions() {
       }
     }
   }
-  return { approved, feedbacks, edited };
+  return { deleted, approved, feedbacks, edited };
 }
 
 function updateFeedbackBadge() {
   if (typeof document === "undefined") return;
   const badge = document.getElementById("feedbackChangeBadge");
   if (!badge) return;
-  const { approved, feedbacks, edited } = collectReviewDecisions();
+  const { deleted, approved, feedbacks, edited } = collectReviewDecisions();
   const total = new Set([
+    ...deleted.map((x) => x.id),
     ...approved,
     ...feedbacks.map((x) => x.id),
     ...edited.map((x) => x.id),
@@ -296,7 +368,6 @@ function updateFeedbackBadge() {
   badge.textContent = total > 0 ? `(${total})` : "";
 }
 
-// 实时计算标签看板分布 (遵循 rebuild_tag_stats.py 算法)
 function computeTagStats(questions, tags) {
   const counts = {};
   for (const q of questions) {
@@ -330,17 +401,20 @@ function computeTagStats(questions, tags) {
   };
 }
 
-// 从 URL 查询参数初始化筛选状态
 function applyFiltersFromUrl() {
   if (typeof window === "undefined" || !window.location.search) return;
   const params = new URLSearchParams(window.location.search);
   const status = params.get("status");
-  if (["all", "needs_review", "draft", "verified"].includes(status)) {
+  if (["all", "needs_review", "draft", "verified", "deleted"].includes(status)) {
     state.filterStatus = status;
   }
   const scope = params.get("scope");
   if (["all", "prod", "v2_only", "official", "non_official"].includes(scope)) {
     state.filterScope = scope;
+  }
+  const quality = params.get("quality");
+  if (VALID_QUALITY_FILTERS.includes(quality)) {
+    state.filterQuality = quality;
   }
   const topic = params.get("topic");
   if (topic) state.filterTopic = topic;
@@ -353,13 +427,15 @@ function applyFiltersFromUrl() {
     if (searchInput) searchInput.value = q;
   }
   const sort = params.get("sort");
-  if (["id_asc", "id_desc", "edited_desc", "added_desc", "added_asc"].includes(sort)) {
+  if (VALID_SORTS.includes(sort)) {
     state.sortBy = sort;
     const sortFilter = document.getElementById("sortFilter");
     if (sortFilter) sortFilter.value = sort;
   }
   const scopeSel = document.getElementById("scopeFilter");
   if (scopeSel) scopeSel.value = state.filterScope;
+  const qualitySel = document.getElementById("qualityFilter");
+  if (qualitySel) qualitySel.value = state.filterQuality;
 }
 
 function buildCurrentFilterUrl() {
@@ -367,6 +443,7 @@ function buildCurrentFilterUrl() {
   url.search = "";
   if (state.filterStatus !== "all") url.searchParams.set("status", state.filterStatus);
   if (state.filterScope !== "all") url.searchParams.set("scope", state.filterScope);
+  if (state.filterQuality !== "all") url.searchParams.set("quality", state.filterQuality);
   if (state.filterTopic !== "all") url.searchParams.set("topic", state.filterTopic);
   if (state.filterSubtopic !== "all") url.searchParams.set("subtopic", state.filterSubtopic);
   if (state.searchKeyword.trim()) url.searchParams.set("q", state.searchKeyword.trim());
@@ -374,20 +451,36 @@ function buildCurrentFilterUrl() {
   return url.toString();
 }
 
-// 核心筛选检索计算
 function getFilteredQuestions() {
   const kw = state.searchKeyword.trim().toLowerCase();
   const startNum = parseIdNumber(state.filterIdStart);
   const endNum = parseIdNumber(state.filterIdEnd);
 
-  const filtered = state.questions.filter((q) => {
-    if (state.filterStatus !== "all" && q.status !== state.filterStatus) return false;
+  const sourcePool =
+    state.filterStatus === "deleted"
+      ? state.questions.filter((q) => state.deletedIds.has(q.id))
+      : getActiveQuestions();
 
-    // 线上范围筛选
+  const filtered = sourcePool.filter((q) => {
+    if (state.filterStatus !== "all" && state.filterStatus !== "deleted" && q.status !== state.filterStatus) {
+      return false;
+    }
+
     if (state.filterScope === "prod" && !state.prodIds.has(q.id)) return false;
     if (state.filterScope === "v2_only" && state.prodIds.has(q.id)) return false;
     if (state.filterScope === "official" && !OFFICIAL_TOPIC_SET.has(q.topic || "")) return false;
     if (state.filterScope === "non_official" && OFFICIAL_TOPIC_SET.has(q.topic || "")) return false;
+
+    const audit = getAuditItem(q.id);
+    if (state.filterQuality !== "all") {
+      if (state.filterQuality === "CD") {
+        if (!audit || (audit.tier !== "C" && audit.tier !== "D")) return false;
+      } else if (state.filterQuality === "unrated") {
+        if (audit && audit.tier) return false;
+      } else {
+        if (!audit || audit.tier !== state.filterQuality) return false;
+      }
+    }
 
     if (state.filterSource !== "all" && (q.source || "未知") !== state.filterSource) return false;
     if (state.filterAddedAt !== "all" && (q.addedAt || "未知") !== state.filterAddedAt) return false;
@@ -419,7 +512,14 @@ function getFilteredQuestions() {
     }
 
     if (kw) {
+      const auditHit = audit
+        ? (audit.reason || "").toLowerCase().includes(kw) ||
+          (audit.suggestion || "").toLowerCase().includes(kw) ||
+          (audit.dupOf || "").toLowerCase().includes(kw) ||
+          (audit.tags || []).some((t) => t.toLowerCase().includes(kw))
+        : false;
       const hit =
+        auditHit ||
         (q.id || "").toLowerCase().includes(kw) ||
         (q.title || "").toLowerCase().includes(kw) ||
         (q.subtopic || "").toLowerCase().includes(kw) ||
@@ -445,7 +545,6 @@ function getFilteredQuestions() {
   return filtered;
 }
 
-// 题库与标签数据加载主流程（始终拉取远端快照以比对是否有新推送）
 async function loadData(forceClean = false) {
   const offlineBanner = document.getElementById("offlineBanner");
   const snapshotBanner = document.getElementById("snapshotUpdateBanner");
@@ -455,12 +554,12 @@ async function loadData(forceClean = false) {
   let remoteQuestions = null;
   let remoteTags = null;
 
-  // 1. 拉取远端最新快照 + tags + prod-ids
   try {
-    const [resQ, resT, resP] = await Promise.all([
+    const [resQ, resT, resP, resA] = await Promise.all([
       fetch(`./data/questions.json?${cacheBust}`),
       fetch(`./data/tags.json?${cacheBust}`),
       fetch(`./data/prod-ids.json?${cacheBust}`).catch(() => null),
+      fetch(`./data/quality-audit.json?${cacheBust}`).catch(() => null),
     ]);
     if (resQ.ok && resT.ok) {
       remoteQuestions = await resQ.json();
@@ -476,11 +575,17 @@ async function loadData(forceClean = false) {
         state.prodIds = new Set(pids);
       }
     }
+    if (resA && resA.ok) {
+      const auditDoc = await resA.json();
+      if (auditDoc && auditDoc.items && typeof auditDoc.items === "object") {
+        state.qualityAudit = auditDoc.items;
+        state.qualityMeta = auditDoc;
+      }
+    }
   } catch (err) {
     console.warn("拉取 ./data/ 失败:", err);
   }
 
-  // 2. 若非强制重载且存在本地草稿，先恢复草稿，同时比对远端是否有更新
   if (!forceClean) {
     const draft = loadDraftFromStorage();
     if (draft) {
@@ -490,6 +595,10 @@ async function loadData(forceClean = false) {
       state.draftTime = draft.meta ? draft.meta.updatedAt : null;
       state.draftBaseFingerprint = draft.meta ? draft.meta.baseFingerprint : null;
       state.reviewFeedbacks = (draft.meta && draft.meta.reviewFeedbacks) || {};
+      const validIds = new Set(state.questions.map((q) => q.id));
+      state.deletedIds = new Set(
+        ((draft.meta && draft.meta.deletedIds) || []).filter((id) => validIds.has(id))
+      );
       updateDraftIndicator();
 
       if (
@@ -505,19 +614,14 @@ async function loadData(forceClean = false) {
         }
       }
 
-      state.tagStats = computeTagStats(state.questions, state.tags);
+      state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
       if (offlineBanner) offlineBanner.style.display = "none";
-      updateHeaderStats();
-      updateFeedbackBadge();
-      renderActiveTagsBar();
-      renderTagStatsGrid();
-      renderQuestionList();
-      showToast(`已从本地草稿恢复 (${state.questions.length} 题)`, "info");
+      refreshAllViews();
+      showToast(`已从本地草稿恢复 (${getActiveQuestions().length} 题)`, "info");
       return;
     }
   }
 
-  // 3. 使用远端最新快照
   if (remoteQuestions && remoteTags) {
     state.questions = remoteQuestions;
     state.tags = remoteTags;
@@ -525,15 +629,12 @@ async function loadData(forceClean = false) {
     state.draftTime = null;
     state.draftBaseFingerprint = state.remoteFingerprint;
     state.reviewFeedbacks = {};
+    state.deletedIds = new Set();
     updateDraftIndicator();
 
-    state.tagStats = computeTagStats(state.questions, state.tags);
+    state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
     if (offlineBanner) offlineBanner.style.display = "none";
-    updateHeaderStats();
-    updateFeedbackBadge();
-    renderActiveTagsBar();
-    renderTagStatsGrid();
-    renderQuestionList();
+    refreshAllViews();
     showToast(`已载入最新线上快照 (共 ${state.questions.length} 题)`, "success");
   } else {
     if (offlineBanner) offlineBanner.style.display = "flex";
@@ -541,61 +642,79 @@ async function loadData(forceClean = false) {
   }
 }
 
+function refreshAllViews() {
+  updateHeaderStats();
+  renderQualityTierBar();
+  renderTagStatsGrid();
+  renderQuestionList();
+  updateFeedbackBadge();
+}
+
 function updateHeaderStats() {
   if (typeof document === "undefined") return;
-  const qList = state.questions;
-  const total = qList.length;
-  const verified = qList.filter((q) => q.status === "verified").length;
-  const needsReview = qList.filter((q) => q.status === "needs_review").length;
-  const draft = qList.filter((q) => q.status === "draft").length;
+  const active = getActiveQuestions();
+  const total = active.length;
+  const verified = active.filter((q) => q.status === "verified").length;
+  const needsReview = active.filter((q) => q.status === "needs_review").length;
+  const draft = active.filter((q) => q.status === "draft").length;
+  const deletedCount = state.deletedIds.size;
 
   const statAll = document.getElementById("statAll");
   const statVerified = document.getElementById("statVerified");
   const statNeedsReview = document.getElementById("statNeedsReview");
   const statDraft = document.getElementById("statDraft");
+  const statDeleted = document.getElementById("statDeleted");
 
   if (statAll) statAll.textContent = `全部 ${total}`;
   if (statVerified) statVerified.textContent = `已通过 ${verified}`;
   if (statNeedsReview) statNeedsReview.textContent = `待重审 ${needsReview}`;
-  if (statDraft) statDraft.textContent = `草稿 ${draft}`;
+  if (statDraft) {
+    statDraft.textContent = `草稿 ${draft}`;
+    statDraft.style.display = draft > 0 || state.filterStatus === "draft" ? "inline-flex" : "none";
+  }
+  if (statDeleted) {
+    statDeleted.textContent = `🗑️ 待删 ${deletedCount}`;
+    statDeleted.classList.toggle("has-deleted", deletedCount > 0);
+  }
 
-  document.querySelectorAll(".status-filter-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.status === state.filterStatus);
-  });
   document.querySelectorAll(".stat-pill").forEach((pill) => {
     pill.classList.toggle("active", pill.dataset.status === state.filterStatus);
   });
 }
 
-function renderActiveTagsBar() {
-  const bar = document.getElementById("activeTagsBar");
-  const chipsContainer = document.getElementById("selectedTagChips");
-  const countTip = document.getElementById("matchCountTip");
-  if (!bar || !chipsContainer) return;
+function renderQualityTierBar() {
+  if (typeof document === "undefined") return;
+  const bar = document.getElementById("qualityTierBar");
+  if (!bar) return;
 
-  chipsContainer.innerHTML = "";
-  if (state.selectedTags.size === 0) {
-    bar.style.display = "none";
-    return;
+  const hasAudit = state.qualityAudit && Object.keys(state.qualityAudit).length > 0;
+  bar.style.display = hasAudit ? "flex" : "none";
+  if (!hasAudit) return;
+
+  const active = getActiveQuestions();
+  const counts = { S: 0, A: 0, B: 0, C: 0, D: 0 };
+  for (const q of active) {
+    const a = getAuditItem(q.id);
+    if (a && counts[a.tier] !== undefined) counts[a.tier]++;
   }
 
-  bar.style.display = "flex";
-  state.selectedTags.forEach((tagName) => {
-    const chip = document.createElement("span");
-    chip.className = "tag-chip";
-    chip.innerHTML = `${escapeHtml(tagName)} <span class="tag-chip-remove" title="移除">✕</span>`;
-    chip.querySelector(".tag-chip-remove").onclick = () => {
-      state.selectedTags.delete(tagName);
-      renderActiveTagsBar();
-      renderTagStatsGrid();
-      renderQuestionList();
-    };
-    chipsContainer.appendChild(chip);
+  const setTxt = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setTxt("tierPillCD", `🔴 建议淘汰 C+D (${counts.C + counts.D})`);
+  setTxt("tierPillD", `💀 D 烂题 (${counts.D})`);
+  setTxt("tierPillC", `⚠️ C 偏水 (${counts.C})`);
+  setTxt("tierPillB", `🔧 B 可修 (${counts.B})`);
+  setTxt("tierPillA", `✅ A 合格 (${counts.A})`);
+  setTxt("tierPillS", `🌟 S 精品 (${counts.S})`);
+
+  bar.querySelectorAll(".tier-pill").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.tier === state.filterQuality);
   });
 
-  if (countTip) {
-    countTip.textContent = `当前组合筛选共匹配 ${getFilteredQuestions().length} 题`;
-  }
+  const qualitySel = document.getElementById("qualityFilter");
+  if (qualitySel) qualitySel.value = state.filterQuality;
 }
 
 function renderTagStatsGrid() {
@@ -613,7 +732,7 @@ function renderTagStatsGrid() {
   const overCount = tagList.filter((t) => t.deficit < 0).length;
 
   if (tip) {
-    tip.textContent = `总题数: ${statsDoc.questionCount} | 标签命中: ${statsDoc.totalTagHits} | 欠频: ${deficitCount} | 超额: ${overCount}`;
+    tip.textContent = `在库题数: ${statsDoc.questionCount} | 标签命中: ${statsDoc.totalTagHits} | 欠频: ${deficitCount} | 超额: ${overCount}`;
   }
 
   tagList.forEach((t) => {
@@ -653,7 +772,6 @@ function renderTagStatsGrid() {
           state.selectedTags.add(t.name);
         }
       }
-      renderActiveTagsBar();
       renderTagStatsGrid();
       renderQuestionList();
     };
@@ -661,16 +779,16 @@ function renderTagStatsGrid() {
   });
 }
 
-// 渲染下拉筛选器
 function renderScopeFilter() {
   const sel = document.getElementById("scopeFilter");
   if (!sel) return;
-  const prodCnt = state.questions.filter((q) => state.prodIds.has(q.id)).length;
-  const v2OnlyCnt = state.questions.length - prodCnt;
-  const offCnt = state.questions.filter((q) => OFFICIAL_TOPIC_SET.has(q.topic || "")).length;
-  const nonOffCnt = state.questions.length - offCnt;
+  const active = getActiveQuestions();
+  const prodCnt = active.filter((q) => state.prodIds.has(q.id)).length;
+  const v2OnlyCnt = active.length - prodCnt;
+  const offCnt = active.filter((q) => OFFICIAL_TOPIC_SET.has(q.topic || "")).length;
+  const nonOffCnt = active.length - offCnt;
   sel.innerHTML = `
-    <option value="all">全部范围 (${state.questions.length})</option>
+    <option value="all">全部范围 (${active.length})</option>
     <option value="prod">🌐 仅正式站 (${prodCnt})</option>
     <option value="v2_only">🧪 仅v2未上线 (${v2OnlyCnt})</option>
     <option value="official">📚 仅8个正式科目 (${offCnt})</option>
@@ -682,14 +800,15 @@ function renderScopeFilter() {
 function renderSourceFilter() {
   const sel = document.getElementById("sourceFilter");
   if (!sel) return;
+  const active = getActiveQuestions();
   const counts = {};
-  for (const q of state.questions) {
+  for (const q of active) {
     const k = q.source || "未知";
     counts[k] = (counts[k] || 0) + 1;
   }
   if (state.filterSource !== "all" && !counts[state.filterSource]) state.filterSource = "all";
   sel.innerHTML =
-    `<option value="all">全部来源 (${state.questions.length})</option>` +
+    `<option value="all">全部来源 (${active.length})</option>` +
     Object.keys(counts)
       .sort()
       .map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)} (${counts[k]})</option>`)
@@ -700,8 +819,9 @@ function renderSourceFilter() {
 function renderAddedAtFilter() {
   const sel = document.getElementById("addedAtFilter");
   if (!sel) return;
+  const active = getActiveQuestions();
   const counts = {};
-  for (const q of state.questions) {
+  for (const q of active) {
     const k = q.addedAt || "未知";
     counts[k] = (counts[k] || 0) + 1;
   }
@@ -711,7 +831,7 @@ function renderAddedAtFilter() {
     .sort((a, b) => b.localeCompare(a));
   if (counts["未知"]) dates.push("未知");
   sel.innerHTML =
-    `<option value="all">全部日期 (${state.questions.length})</option>` +
+    `<option value="all">全部日期 (${active.length})</option>` +
     dates.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)} (${counts[k]})</option>`).join("");
   sel.value = state.filterAddedAt;
 }
@@ -719,8 +839,9 @@ function renderAddedAtFilter() {
 function renderTopicFilter() {
   const sel = document.getElementById("topicFilter");
   if (!sel) return;
+  const active = getActiveQuestions();
   const counts = {};
-  for (const q of state.questions) {
+  for (const q of active) {
     const k = q.topic || "未知";
     counts[k] = (counts[k] || 0) + 1;
   }
@@ -735,7 +856,7 @@ function renderTopicFilter() {
     .map((t) => `<option value="${escapeHtml(t)}">⚠️ ${escapeHtml(t)} (${counts[t]})</option>`);
 
   sel.innerHTML =
-    `<option value="all">全部科目 (${state.questions.length})</option>` +
+    `<option value="all">全部科目 (${active.length})</option>` +
     officialOpts.join("") +
     otherOpts.join("");
   sel.value = state.filterTopic;
@@ -744,10 +865,11 @@ function renderTopicFilter() {
 function renderSubtopicFilter() {
   const sel = document.getElementById("subtopicFilter");
   if (!sel) return;
+  const active = getActiveQuestions();
   const baseList =
     state.filterTopic === "all"
-      ? state.questions
-      : state.questions.filter((q) => (q.topic || "未知") === state.filterTopic);
+      ? active
+      : active.filter((q) => (q.topic || "未知") === state.filterTopic);
   const counts = {};
   for (const q of baseList) {
     const k = (q.subtopic || "").trim() || "未分节";
@@ -781,15 +903,16 @@ function renderSubtopicFilter() {
 function renderTypeFilter() {
   const sel = document.getElementById("typeFilter");
   if (!sel) return;
+  const active = getActiveQuestions();
   const counts = {};
-  for (const q of state.questions) {
+  for (const q of active) {
     const k = q.type || "未知";
     counts[k] = (counts[k] || 0) + 1;
   }
   if (state.filterType !== "all" && !counts[state.filterType]) state.filterType = "all";
   const types = Object.keys(counts).sort((a, b) => a.localeCompare(b, "zh-CN"));
   sel.innerHTML =
-    `<option value="all">全部题型 (${state.questions.length})</option>` +
+    `<option value="all">全部题型 (${active.length})</option>` +
     types.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)} (${counts[k]})</option>`).join("");
   sel.value = state.filterType;
 }
@@ -797,15 +920,16 @@ function renderTypeFilter() {
 function renderDifficultyFilter() {
   const sel = document.getElementById("difficultyFilter");
   if (!sel) return;
+  const active = getActiveQuestions();
   const counts = {};
-  for (const q of state.questions) {
+  for (const q of active) {
     const k = q.difficulty !== undefined && q.difficulty !== null ? String(q.difficulty) : "未知";
     counts[k] = (counts[k] || 0) + 1;
   }
   if (state.filterDifficulty !== "all" && !counts[state.filterDifficulty]) state.filterDifficulty = "all";
   const diffs = Object.keys(counts).sort((a, b) => a.localeCompare(b));
   sel.innerHTML =
-    `<option value="all">全部难度 (${state.questions.length})</option>` +
+    `<option value="all">全部难度 (${active.length})</option>` +
     diffs.map((k) => `<option value="${escapeHtml(k)}">难度 ${escapeHtml(k)} (${counts[k]})</option>`).join("");
   sel.value = state.filterDifficulty;
 }
@@ -813,11 +937,12 @@ function renderDifficultyFilter() {
 function renderNoteFilter() {
   const sel = document.getElementById("noteFilter");
   if (!sel) return;
-  const hasNoteCount = state.questions.filter(hasNote).length;
-  const markedCount = state.questions.filter(isMarkedQuestion).length;
-  const fbCount = state.questions.filter((q) => (state.reviewFeedbacks[q.id] || "").trim()).length;
+  const active = getActiveQuestions();
+  const hasNoteCount = active.filter(hasNote).length;
+  const markedCount = active.filter(isMarkedQuestion).length;
+  const fbCount = active.filter((q) => (state.reviewFeedbacks[q.id] || "").trim()).length;
   sel.innerHTML = `
-    <option value="all">全部备注 (${state.questions.length})</option>
+    <option value="all">全部备注 (${active.length})</option>
     <option value="has_note">有改动备注 (${hasNoteCount})</option>
     <option value="has_feedback">有我的审阅意见 (${fbCount})</option>
     <option value="marked">标记题(重复/格式/多选) (${markedCount})</option>
@@ -837,71 +962,224 @@ function renderDropdownFilters() {
   renderNoteFilter();
 }
 
-function updateBatchButton() {
+function updateAdvFilterBadgeAndReset() {
   if (typeof document === "undefined") return;
-  const btn = document.getElementById("btnBatchApprove");
-  const count = state.selectedQuestionIds.size;
-  if (btn) {
-    btn.innerHTML = `✓ 批量通过 (${count})`;
-    btn.disabled = count === 0;
+  const advCount =
+    (state.filterQuality !== "all" ? 1 : 0) +
+    (state.filterType !== "all" ? 1 : 0) +
+    (state.filterDifficulty !== "all" ? 1 : 0) +
+    (state.filterSource !== "all" ? 1 : 0) +
+    (state.filterAddedAt !== "all" ? 1 : 0) +
+    (state.filterNote !== "all" ? 1 : 0) +
+    (state.filterIdStart.trim() || state.filterIdEnd.trim() ? 1 : 0) +
+    (state.sortBy !== "id_asc" ? 1 : 0);
+
+  const advBadge = document.getElementById("advFilterBadge");
+  if (advBadge) advBadge.textContent = advCount > 0 ? `(${advCount})` : "";
+
+  const anyActive =
+    advCount > 0 ||
+    state.filterStatus !== "all" ||
+    state.filterScope !== "all" ||
+    state.filterTopic !== "all" ||
+    state.filterSubtopic !== "all" ||
+    state.selectedTags.size > 0 ||
+    state.searchKeyword.trim().length > 0;
+
+  const btnReset = document.getElementById("btnResetAllFilters");
+  if (btnReset) btnReset.style.display = anyActive ? "inline-flex" : "none";
+}
+
+function renderActiveFilterChips() {
+  if (typeof document === "undefined") return;
+  const box = document.getElementById("activeFilterChips");
+  if (!box) return;
+  box.innerHTML = "";
+
+  const addChip = (label, onRemove) => {
+    const chip = document.createElement("span");
+    chip.className = "filter-chip";
+    chip.innerHTML = `${escapeHtml(label)} <span class="filter-chip-remove" title="移除">✕</span>`;
+    chip.querySelector(".filter-chip-remove").onclick = () => {
+      onRemove();
+      renderQualityTierBar();
+      renderTagStatsGrid();
+      renderQuestionList();
+    };
+    box.appendChild(chip);
+  };
+
+  if (state.filterQuality !== "all") {
+    const qLabels = { CD: "质量: C+D", unrated: "质量: 未评级" };
+    const lbl = qLabels[state.filterQuality] || `质量: ${state.filterQuality}`;
+    addChip(lbl, () => { state.filterQuality = "all"; });
   }
+  if (state.filterType !== "all") {
+    addChip(`题型: ${state.filterType}`, () => { state.filterType = "all"; });
+  }
+  if (state.filterDifficulty !== "all") {
+    addChip(`难度: ${state.filterDifficulty}`, () => { state.filterDifficulty = "all"; });
+  }
+  if (state.filterSource !== "all") {
+    addChip(`来源: ${state.filterSource}`, () => { state.filterSource = "all"; });
+  }
+  if (state.filterAddedAt !== "all") {
+    addChip(`入库: ${state.filterAddedAt}`, () => { state.filterAddedAt = "all"; });
+  }
+  if (state.filterNote !== "all") {
+    const map = { has_note: "有改动备注", has_feedback: "有我的意见", marked: "标记题" };
+    addChip(`备注: ${map[state.filterNote] || state.filterNote}`, () => { state.filterNote = "all"; });
+  }
+  if (state.filterIdStart.trim() || state.filterIdEnd.trim()) {
+    addChip(`题号: ${state.filterIdStart || "*"}~${state.filterIdEnd || "*"}`, () => {
+      state.filterIdStart = "";
+      state.filterIdEnd = "";
+      const s = document.getElementById("idRangeStart");
+      const e = document.getElementById("idRangeEnd");
+      if (s) s.value = "";
+      if (e) e.value = "";
+    });
+  }
+  if (state.sortBy !== "id_asc") {
+    const sortNames = {
+      tier_asc: "排序: 烂题优先",
+      tier_desc: "排序: 精品优先",
+      id_desc: "排序: 题号降序",
+      edited_desc: "排序: 最近改动",
+      added_desc: "排序: 入库新→旧",
+      added_asc: "排序: 入库旧→新",
+    };
+    addChip(sortNames[state.sortBy] || state.sortBy, () => {
+      state.sortBy = "id_asc";
+      const sf = document.getElementById("sortFilter");
+      if (sf) sf.value = "id_asc";
+    });
+  }
+  state.selectedTags.forEach((tagName) => {
+    addChip(`标签: ${tagName}`, () => {
+      state.selectedTags.delete(tagName);
+    });
+  });
+
+  updateAdvFilterBadgeAndReset();
+}
+
+function updateBatchBar() {
+  if (typeof document === "undefined") return;
+  const normalControls = document.getElementById("normalBatchControls");
+  const deletedControls = document.getElementById("deletedBatchControls");
+  const selBar = document.getElementById("batchSelectionBar");
+  const selCountEl = document.getElementById("batchSelCount");
+
+  const isDeletedTab = state.filterStatus === "deleted";
+  if (normalControls) normalControls.style.display = isDeletedTab ? "none" : "inline-flex";
+  if (deletedControls) {
+    deletedControls.style.display = isDeletedTab && state.deletedIds.size > 0 ? "inline-flex" : "none";
+  }
+
+  const count = state.selectedQuestionIds.size;
+  if (selBar) selBar.style.display = !isDeletedTab && count > 0 ? "inline-flex" : "none";
+  if (selCountEl) selCountEl.textContent = `已选 ${count} 题`;
 }
 
 function renderQuestionList() {
   if (typeof document === "undefined") return;
   renderDropdownFilters();
+  renderActiveFilterChips();
   const container = document.getElementById("questionList");
   if (!container) return;
   container.innerHTML = "";
 
   const filtered = getFilteredQuestions();
+  const activeTotal = getActiveQuestions().length;
 
   const resultCountText = document.getElementById("resultCountText");
   const filteredExportCount = document.getElementById("filteredExportCount");
   const importFilterCount = document.getElementById("importFilterCount");
 
   if (resultCountText) {
-    resultCountText.textContent = `显示 ${filtered.length} / 共 ${state.questions.length} 题`;
+    resultCountText.textContent =
+      state.filterStatus === "deleted"
+        ? `待删列表 ${filtered.length} 题（可随时恢复）`
+        : `显示 ${filtered.length} / 在库 ${activeTotal} 题`;
   }
   if (filteredExportCount) filteredExportCount.textContent = String(filtered.length);
   if (importFilterCount) importFilterCount.textContent = String(filtered.length);
 
-  updateBatchButton();
+  updateBatchBar();
   updateFeedbackBadge();
 
   if (filtered.length === 0) {
     container.innerHTML = `
-      <div class="card-panel" style="text-align: center; color: var(--muted); padding: 40px 20px;">
-        🔍 没有匹配到符合条件的题目
+      <div class="card-panel" style="text-align: center; color: var(--muted); padding: 36px 20px;">
+        ${state.filterStatus === "deleted" ? "🗑️ 待删列表为空" : "🔍 没有匹配到符合条件的题目"}
       </div>
     `;
     return;
   }
 
   filtered.forEach((q) => {
+    const isDeleted = state.deletedIds.has(q.id);
     const isSelected = state.selectedQuestionIds.has(q.id);
     const inProd = state.prodIds.has(q.id);
     const myFeedback = (state.reviewFeedbacks[q.id] || "").trim();
+    const audit = getAuditItem(q.id);
+
     const card = document.createElement("div");
-    card.className = `q-card status-${q.status} ${isSelected ? "selected" : ""}`;
+    card.className = `q-card status-${q.status} ${isDeleted ? "is-deleted" : ""} ${isSelected ? "selected" : ""}`;
     card.id = `qcard-${q.id}`;
 
-    let statusBadgeText = "已通过 verified";
-    if (q.status === "needs_review") statusBadgeText = "待重审 needs_review";
-    if (q.status === "draft") statusBadgeText = "草稿 draft";
+    let statusBadgeText = "已通过";
+    if (q.status === "needs_review") statusBadgeText = "待重审";
+    if (q.status === "draft") statusBadgeText = "草稿";
 
     const scopeBadgeHtml = inProd
       ? `<span class="badge badge-prod" title="当前已上线正式站">🌐 正式站</span>`
       : `<span class="badge badge-v2-only" title="仅在 v2 审查库，尚未合入正式站">🧪 仅v2</span>`;
 
-    const tagsHtml = (q.tags || [])
-      .map((t) => `<span class="badge badge-tag">${escapeHtml(t)}</span>`)
-      .join(" ");
+    const topicSubLabel = q.subtopic ? `${q.topic || "未知"} · ${q.subtopic}` : (q.topic || "未知");
+    const topicBadgeHtml = `<span class="badge badge-topic-sub">${escapeHtml(topicSubLabel)}</span>`;
 
-    const reviewAlertHtml =
-      q.status === "needs_review"
-        ? `<div class="review-alert"><span>⚠️ <b>待审查：</b>该题已修订，核对选项与解析无误后点击右下角「审核通过」，有问题可点「留意见/退回」。</span></div>`
+    const tierBadgeHtml =
+      audit && QUALITY_TIERS[audit.tier]
+        ? `<span class="badge badge-tier-${escapeHtml(audit.tier)}" title="AI质检评分 ${escapeHtml(audit.score)}">${escapeHtml(QUALITY_TIERS[audit.tier].short)} · ${escapeHtml(audit.score)}分</span>`
         : "";
+
+    const statusBadgeHtml = isDeleted
+      ? `<span class="badge badge-status-deleted">🗑️ 待删</span>`
+      : `<span class="badge badge-status-${escapeHtml(q.status)}">${statusBadgeText}</span>`;
+
+    const metaParts = [];
+    if (q.type) metaParts.push(escapeHtml(q.type));
+    if (q.difficulty) metaParts.push(`难度${escapeHtml(q.difficulty)}`);
+    metaParts.push(`r${q.revision || 0}`);
+    metaParts.push(escapeHtml(q.source || "未知来源"));
+    if (q.addedAt && q.addedAt !== "未知") metaParts.push(escapeHtml(q.addedAt));
+    const tagsInline = (q.tags || []).map((t) => `#${escapeHtml(t)}`).join(" ");
+
+    let qualityBarHtml = "";
+    if (audit && QUALITY_TIERS[audit.tier]) {
+      const issueTagsHtml = (audit.tags || [])
+        .map((t) => `<span class="quality-tag-pill">${escapeHtml(t)}</span>`)
+        .join("");
+      const dupHtml = audit.dupOf
+        ? `<button type="button" class="quality-dup-link" data-jump-qid="${escapeHtml(audit.dupOf)}" title="点击搜索对比 ${escapeHtml(audit.dupOf)}">🔁 疑似重复: ${escapeHtml(audit.dupOf)}</button>`
+        : "";
+      const suggestionHtml = audit.suggestion
+        ? `<div class="quality-suggestion">💡 <b>建议:</b> ${escapeHtml(audit.suggestion)}</div>`
+        : "";
+      qualityBarHtml = `
+        <div class="quality-audit-bar tier-${escapeHtml(audit.tier)}">
+          <div class="quality-audit-main">
+            <b>${escapeHtml(QUALITY_TIERS[audit.tier].label)} (${escapeHtml(audit.score)}分)</b>
+            ${issueTagsHtml}
+            ${dupHtml}
+            <span>${escapeHtml(audit.reason)}</span>
+          </div>
+          ${suggestionHtml}
+        </div>
+      `;
+    }
 
     const editNoteHtml = q.editNote
       ? `<div class="edit-note-bar">📝 <b>改动备注:</b> ${escapeHtml(q.editNote)}</div>`
@@ -941,30 +1219,48 @@ function renderQuestionList() {
     const correctOpt = (q.options || []).find((o) => o.key === q.answer);
     const correctOptText = correctOpt ? correctOpt.text : "";
 
+    const footerLeftHtml = isDeleted
+      ? `<button class="btn btn-sm btn-success btn-restore-card" data-qid="${escapeHtml(q.id)}">↩️ 恢复题目</button>`
+      : `<button class="btn btn-sm btn-danger-outline btn-delete-card" data-qid="${escapeHtml(q.id)}" title="一眼烂题？直接移入待删列表（可撤销）">🗑️ 删掉</button>`;
+
+    const footerRightHtml = isDeleted
+      ? `<button class="btn btn-sm btn-copy-card-code" data-qid="${escapeHtml(q.id)}">📋 复制代码</button>`
+      : `
+        <button class="btn btn-sm btn-copy-card-code" data-qid="${escapeHtml(q.id)}" title="复制本题 Python 代码">📋 复制代码</button>
+        <button class="btn btn-sm btn-feedback-card ${myFeedback ? "btn-feedback-has" : ""}" data-qid="${escapeHtml(q.id)}" title="记录修改意见，稍后一键复制发给 AI">
+          💬 ${myFeedback ? "修改意见" : "留意见"}
+        </button>
+        <button class="btn btn-sm btn-primary btn-edit-card" data-qid="${escapeHtml(q.id)}">✏️ 编辑</button>
+        ${
+          q.status !== "verified"
+            ? `<button class="btn btn-sm btn-success btn-approve-card" data-qid="${escapeHtml(q.id)}">✓ 通过</button>`
+            : ""
+        }
+      `;
+
     card.innerHTML = `
       <div class="q-header">
         <div class="q-meta-left">
-          <label class="q-checkbox-label" title="选择本题进行批量操作">
-            <input type="checkbox" class="q-card-checkbox" data-qid="${escapeHtml(q.id)}" ${isSelected ? "checked" : ""}>
-          </label>
+          ${
+            isDeleted
+              ? ""
+              : `<label class="q-checkbox-label" title="选择本题进行批量操作">
+                   <input type="checkbox" class="q-card-checkbox" data-qid="${escapeHtml(q.id)}" ${isSelected ? "checked" : ""}>
+                 </label>`
+          }
           <span class="q-id">${escapeHtml(q.id)}</span>
           ${scopeBadgeHtml}
-          <span class="badge badge-status-${q.status}">${statusBadgeText}</span>
-          ${q.topic ? `<span class="badge badge-topic">${escapeHtml(q.topic)}</span>` : ""}
-          ${q.subtopic ? `<span class="badge badge-subtopic">📑 ${escapeHtml(q.subtopic)}</span>` : ""}
-          ${tagsHtml}
-          ${q.type ? `<span class="badge badge-type">${escapeHtml(q.type)}</span>` : ""}
-          ${q.difficulty ? `<span class="badge badge-diff">难度 ${escapeHtml(q.difficulty)}</span>` : ""}
-          <span class="badge badge-rev">${q.revised ? `r${q.revision} · 曾改动` : `r${q.revision || 0}`}</span>
+          ${topicBadgeHtml}
+          ${tierBadgeHtml}
+          ${statusBadgeHtml}
         </div>
         <div class="q-meta-right">
-          <span class="badge badge-source" title="来源">📥 ${escapeHtml(q.source || "未知")}</span>
-          <span class="badge badge-added" title="入库日期">🗓 ${escapeHtml(q.addedAt || "未知")}</span>
-          ${q.lastEditedAt ? `改动: ${formatTime(q.lastEditedAt)}` : ""}
+          <span>${metaParts.join(" · ")}</span>
+          ${tagsInline ? `<span class="q-tags-inline">${tagsInline}</span>` : ""}
         </div>
       </div>
 
-      ${reviewAlertHtml}
+      ${qualityBarHtml}
       ${editNoteHtml}
       ${feedbackBarHtml}
 
@@ -985,25 +1281,13 @@ function renderQuestionList() {
         }
         <div class="answer-summary-bar">
           <span>✅ 标称正确答案：<b>${escapeHtml(q.answer)}</b>（${escapeHtml(correctOptText)}）</span>
-          <span style="color:var(--muted);font-size:12px;">已由本地 Python 3.12 沙箱脚本核验</span>
+          <span style="color:var(--muted);font-size:12px;">Python 3.12 沙箱已核验</span>
         </div>
       </div>
 
       <div class="q-footer">
-        <button class="btn btn-sm btn-copy-card-code" data-qid="${escapeHtml(q.id)}" title="复制本题 Python 代码">
-          📋 复制代码
-        </button>
-        <button class="btn btn-sm btn-feedback-card ${myFeedback ? "btn-feedback-has" : ""}" data-qid="${escapeHtml(q.id)}" title="记录修改意见，稍后一键复制发给 AI">
-          💬 ${myFeedback ? "修改意见" : "留意见/退回"}
-        </button>
-        <button class="btn btn-sm btn-primary btn-edit-card" data-qid="${escapeHtml(q.id)}">
-          ✏️ 原地编辑
-        </button>
-        ${
-          q.status !== "verified"
-            ? `<button class="btn btn-sm btn-success btn-approve-card" data-qid="${escapeHtml(q.id)}">✓ 审核通过</button>`
-            : ""
-        }
+        <div class="q-footer-left">${footerLeftHtml}</div>
+        <div class="q-footer-right">${footerRightHtml}</div>
       </div>
     `;
 
@@ -1011,18 +1295,98 @@ function renderQuestionList() {
   });
 }
 
+function handleDelete(qid) {
+  const q = state.questions.find((x) => x.id === qid);
+  if (!q || state.deletedIds.has(qid)) return;
+
+  state.deletedIds.add(qid);
+  state.selectedQuestionIds.delete(qid);
+  saveDraftToStorage();
+  state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
+  refreshAllViews();
+
+  showToast(`已将 ${qid} 移入待删列表`, "info", {
+    actionLabel: "↩️ 撤销",
+    duration: 5000,
+    onAction: () => handleRestore(qid),
+  });
+}
+
+function handleRestore(qid) {
+  if (!state.deletedIds.has(qid)) return;
+  state.deletedIds.delete(qid);
+  if (state.filterStatus === "deleted" && state.deletedIds.size === 0) {
+    state.filterStatus = "all";
+  }
+  saveDraftToStorage();
+  state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
+  refreshAllViews();
+  showToast(`已恢复题目 ${qid}`, "success");
+}
+
+function handleBatchDelete() {
+  const targets = Array.from(state.selectedQuestionIds).filter((id) =>
+    state.questions.some((q) => q.id === id && !state.deletedIds.has(id))
+  );
+  if (targets.length === 0) {
+    showToast("请先选择题目", "info");
+    return;
+  }
+
+  const ok =
+    typeof confirm !== "undefined"
+      ? confirm(`确认将选中的 ${targets.length} 道题移入待删列表吗？（可随时在「待删」页恢复）`)
+      : true;
+  if (!ok) return;
+
+  targets.forEach((id) => state.deletedIds.add(id));
+  state.selectedQuestionIds.clear();
+  saveDraftToStorage();
+  state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
+  refreshAllViews();
+
+  showToast(`已将 ${targets.length} 道题移入待删列表`, "info", {
+    actionLabel: "↩️ 撤销",
+    duration: 5000,
+    onAction: () => {
+      targets.forEach((id) => state.deletedIds.delete(id));
+      saveDraftToStorage();
+      state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
+      refreshAllViews();
+      showToast(`已撤销删除 ${targets.length} 道题`, "success");
+    },
+  });
+}
+
+function handleRestoreAllDeleted() {
+  const count = state.deletedIds.size;
+  if (count === 0) return;
+  const ok =
+    typeof confirm !== "undefined"
+      ? confirm(`确认恢复待删列表中的全部 ${count} 道题目吗？`)
+      : true;
+  if (!ok) return;
+
+  state.deletedIds.clear();
+  state.filterStatus = "all";
+  saveDraftToStorage();
+  state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
+  refreshAllViews();
+  showToast(`已恢复全部 ${count} 道题目`, "success");
+}
+
 function handleBatchApprove() {
   if (state.selectedQuestionIds.size === 0) {
     showToast("请先选择题目", "info");
     return;
   }
-  const selectedTargets = state.questions.filter((q) => state.selectedQuestionIds.has(q.id));
+  const selectedTargets = getActiveQuestions().filter((q) => state.selectedQuestionIds.has(q.id));
   if (selectedTargets.length === 0) return;
 
   const count = selectedTargets.length;
   const ok =
     typeof confirm !== "undefined"
-      ? confirm(`确认将选中的 ${count} 道题目审核通过吗？\n（状态将变更为 verified，随后可点击「复制审核反馈发给AI」通知合入）`)
+      ? confirm(`确认将选中的 ${count} 道题目审核通过吗？`)
       : true;
   if (!ok) return;
 
@@ -1033,11 +1397,54 @@ function handleBatchApprove() {
 
   state.selectedQuestionIds.clear();
   saveDraftToStorage();
-  state.tagStats = computeTagStats(state.questions, state.tags);
-  updateHeaderStats();
-  renderTagStatsGrid();
-  renderQuestionList();
+  state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
+  refreshAllViews();
   showToast(`已批量审核通过 ${count} 道题目！`, "success");
+}
+
+function handleApprove(qid) {
+  const q = state.questions.find((x) => x.id === qid);
+  if (!q) return;
+
+  q.status = "verified";
+  delete state.reviewFeedbacks[qid];
+
+  saveDraftToStorage();
+  state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
+  refreshAllViews();
+  showToast(`题目 ${qid} 已审核通过 (verified)`, "success");
+}
+
+function resetAllFilters() {
+  state.filterStatus = "all";
+  state.filterScope = "all";
+  state.filterQuality = "all";
+  state.filterSource = "all";
+  state.filterAddedAt = "all";
+  state.filterTopic = "all";
+  state.filterSubtopic = "all";
+  state.filterType = "all";
+  state.filterDifficulty = "all";
+  state.filterIdStart = "";
+  state.filterIdEnd = "";
+  state.filterNote = "all";
+  state.sortBy = "id_asc";
+  state.selectedTags.clear();
+  state.searchKeyword = "";
+  state.selectedQuestionIds.clear();
+
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  };
+  setVal("searchInput", "");
+  setVal("idRangeStart", "");
+  setVal("idRangeEnd", "");
+  setVal("sortFilter", "id_asc");
+  setVal("qualityFilter", "all");
+
+  refreshAllViews();
+  showToast("已重置所有筛选条件", "info");
 }
 
 function setupFilterEvents() {
@@ -1047,23 +1454,19 @@ function setupFilterEvents() {
       const pill = e.target.closest(".stat-pill");
       if (!pill) return;
       state.filterStatus = pill.dataset.status;
+      state.selectedQuestionIds.clear();
       updateHeaderStats();
       renderQuestionList();
     };
   }
 
-  document.querySelectorAll(".status-filter-btn").forEach((btn) => {
-    btn.onclick = () => {
-      state.filterStatus = btn.dataset.status;
-      updateHeaderStats();
-      renderQuestionList();
-    };
-  });
-
-  const scopeFilter = document.getElementById("scopeFilter");
-  if (scopeFilter) {
-    scopeFilter.onchange = () => {
-      state.filterScope = scopeFilter.value;
+  const qualityTierBar = document.getElementById("qualityTierBar");
+  if (qualityTierBar) {
+    qualityTierBar.onclick = (e) => {
+      const pill = e.target.closest(".tier-pill");
+      if (!pill) return;
+      state.filterQuality = pill.dataset.tier;
+      renderQualityTierBar();
       renderQuestionList();
     };
   }
@@ -1073,7 +1476,6 @@ function setupFilterEvents() {
     searchInput.oninput = (e) => {
       state.searchKeyword = e.target.value;
       renderQuestionList();
-      renderActiveTagsBar();
     };
   }
 
@@ -1087,6 +1489,8 @@ function setupFilterEvents() {
     };
   };
 
+  bindSelect("scopeFilter", "filterScope");
+  bindSelect("qualityFilter", "filterQuality", () => renderQualityTierBar());
   bindSelect("sourceFilter", "filterSource");
   bindSelect("addedAtFilter", "filterAddedAt");
   bindSelect("topicFilter", "filterTopic", () => {
@@ -1113,6 +1517,21 @@ function setupFilterEvents() {
     };
   }
 
+  // 高级筛选抽屉折叠
+  const btnAdv = document.getElementById("btnToggleAdvFilters");
+  const advDrawer = document.getElementById("advFilterDrawer");
+  if (btnAdv && advDrawer) {
+    btnAdv.onclick = () => {
+      const open = advDrawer.style.display === "none";
+      advDrawer.style.display = open ? "block" : "none";
+      btnAdv.classList.toggle("btn-active-toggle", open);
+      btnAdv.setAttribute("aria-expanded", String(open));
+    };
+  }
+
+  const btnReset = document.getElementById("btnResetAllFilters");
+  if (btnReset) btnReset.onclick = resetAllFilters;
+
   const btnSelectAll = document.getElementById("btnSelectAllFiltered");
   if (btnSelectAll) {
     btnSelectAll.onclick = () => {
@@ -1132,23 +1551,31 @@ function setupFilterEvents() {
     btnClearSel.onclick = () => {
       state.selectedQuestionIds.clear();
       renderQuestionList();
-      showToast("已清空选择", "info");
     };
   }
 
-  const btnBatch = document.getElementById("btnBatchApprove");
-  if (btnBatch) btnBatch.onclick = handleBatchApprove;
+  const btnBatchApprove = document.getElementById("btnBatchApprove");
+  if (btnBatchApprove) btnBatchApprove.onclick = handleBatchApprove;
 
-  // 一键复制审核反馈发给 AI
+  const btnBatchDelete = document.getElementById("btnBatchDelete");
+  if (btnBatchDelete) btnBatchDelete.onclick = handleBatchDelete;
+
+  const btnRestoreAll = document.getElementById("btnRestoreAllDeleted");
+  if (btnRestoreAll) btnRestoreAll.onclick = handleRestoreAllDeleted;
+
   const btnCopyFeedback = document.getElementById("btnCopyReviewFeedback");
   if (btnCopyFeedback) {
     btnCopyFeedback.onclick = () => {
-      const { approved, feedbacks, edited } = collectReviewDecisions();
-      if (approved.length === 0 && feedbacks.length === 0 && edited.length === 0) {
-        showToast("你还没有点审核通过、留意见或编辑任何题目哦", "info");
+      const { deleted, approved, feedbacks, edited } = collectReviewDecisions();
+      if (deleted.length === 0 && approved.length === 0 && feedbacks.length === 0 && edited.length === 0) {
+        showToast("你还没有删除、审核通过、留意见或编辑任何题目哦", "info");
         return;
       }
       const lines = ["【PyDrill 审查台审核反馈】"];
+      if (deleted.length > 0) {
+        const fmt = deleted.map((d) => (d.inProd ? `${d.id}(正式站)` : d.id));
+        lines.push(`🗑️ 确认删除 (${deleted.length}题)：${fmt.join(", ")}`);
+      }
       if (approved.length > 0) {
         lines.push(`✅ 审核通过 verified (${approved.length}题)：${approved.join(", ")}`);
       }
@@ -1164,7 +1591,7 @@ function setupFilterEvents() {
           lines.push(`- ${e.id}${e.title ? `（${e.title}）` : ""}${e.editNote ? `：${e.editNote}` : ""}`);
         });
       }
-      copyTextToClipboard(lines.join("\n"), "审核反馈已复制！直接粘贴到聊天框发给我即可");
+      copyTextToClipboard(lines.join("\n"), "审核反馈已复制！直接粘贴到聊天框发给 AI 即可");
     };
   }
 
@@ -1175,61 +1602,66 @@ function setupFilterEvents() {
     };
   }
 
-  const btnReset = document.getElementById("btnResetAllFilters");
-  if (btnReset) {
-    btnReset.onclick = () => {
-      state.filterStatus = "all";
-      state.filterScope = "all";
-      state.filterSource = "all";
-      state.filterAddedAt = "all";
-      state.filterTopic = "all";
-      state.filterSubtopic = "all";
-      state.filterType = "all";
-      state.filterDifficulty = "all";
-      state.filterIdStart = "";
-      state.filterIdEnd = "";
-      state.filterNote = "all";
-      state.sortBy = "id_asc";
-      state.selectedTags.clear();
-      state.searchKeyword = "";
-      state.selectedQuestionIds.clear();
-
-      if (searchInput) searchInput.value = "";
-      if (idStartInput) idStartInput.value = "";
-      if (idEndInput) idEndInput.value = "";
-      const sortFilter = document.getElementById("sortFilter");
-      if (sortFilter) sortFilter.value = "id_asc";
-
-      updateHeaderStats();
-      renderActiveTagsBar();
-      renderTagStatsGrid();
-      renderDropdownFilters();
-      renderQuestionList();
-      showToast("已重置所有筛选条件", "info");
-    };
-  }
-
   const btnClearTag = document.getElementById("btnClearTagFilter");
   if (btnClearTag) {
     btnClearTag.onclick = () => {
       state.selectedTags.clear();
-      renderActiveTagsBar();
       renderTagStatsGrid();
       renderQuestionList();
     };
   }
 
-  let tagPanelVisible = false;
+  const tagPanel = document.getElementById("tagPanel");
   const btnToggleTagPanel = document.getElementById("btnToggleTagPanel");
-  const tagPanelBody = document.getElementById("tagPanelBody");
-  const tagPanelArrow = document.getElementById("tagPanelArrow");
-  if (btnToggleTagPanel && tagPanelBody && tagPanelArrow) {
+  const btnCloseTagPanel = document.getElementById("btnCloseTagPanel");
+  if (btnToggleTagPanel && tagPanel) {
     btnToggleTagPanel.onclick = () => {
-      tagPanelVisible = !tagPanelVisible;
-      tagPanelBody.style.display = tagPanelVisible ? "block" : "none";
-      tagPanelArrow.textContent = tagPanelVisible ? "▼" : "▶";
+      const show = tagPanel.style.display === "none";
+      tagPanel.style.display = show ? "block" : "none";
+      closeMoreMenu();
     };
   }
+  if (btnCloseTagPanel && tagPanel) {
+    btnCloseTagPanel.onclick = () => {
+      tagPanel.style.display = "none";
+    };
+  }
+}
+
+function closeMoreMenu() {
+  const pop = document.getElementById("moreMenuPopover");
+  const btn = document.getElementById("btnMoreMenu");
+  if (pop) pop.style.display = "none";
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+function setupMoreMenuEvents() {
+  const btn = document.getElementById("btnMoreMenu");
+  const pop = document.getElementById("moreMenuPopover");
+  if (!btn || !pop) return;
+
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    const open = pop.style.display === "none";
+    pop.style.display = open ? "flex" : "none";
+    btn.setAttribute("aria-expanded", String(open));
+  };
+
+  pop.onclick = (e) => {
+    if (e.target.closest(".menu-item")) {
+      setTimeout(closeMoreMenu, 0);
+    }
+  };
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".more-menu-wrap")) {
+      closeMoreMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMoreMenu();
+  });
 }
 
 async function copyTextToClipboard(text, successMsg = "已复制到剪贴板！") {
@@ -1261,21 +1693,6 @@ async function copyTextToClipboard(text, successMsg = "已复制到剪贴板！"
   } finally {
     ta.remove();
   }
-}
-
-function handleApprove(qid) {
-  const q = state.questions.find((x) => x.id === qid);
-  if (!q) return;
-
-  q.status = "verified";
-  delete state.reviewFeedbacks[qid];
-
-  saveDraftToStorage();
-  state.tagStats = computeTagStats(state.questions, state.tags);
-  updateHeaderStats();
-  renderTagStatsGrid();
-  renderQuestionList();
-  showToast(`题目 ${qid} 已标记为审核通过 (verified)`, "success");
 }
 
 function renderEditTagSelector() {
@@ -1456,18 +1873,15 @@ function handleSaveEdit() {
 
   state.questions[qIndex] = updatedQuestion;
   saveDraftToStorage();
-  state.tagStats = computeTagStats(state.questions, state.tags);
+  state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
 
   const editModal = document.getElementById("editModal");
   if (editModal) editModal.style.display = "none";
 
-  updateHeaderStats();
-  renderTagStatsGrid();
-  renderQuestionList();
+  refreshAllViews();
   showToast(`题目 ${qid} 已保存（版本 r${updatedQuestion.revision}，状态 needs_review）`, "success");
 }
 
-// 快捷留意见弹窗逻辑
 function handleOpenFeedbackModal(qid) {
   const q = state.questions.find((x) => x.id === qid);
   if (!q) return;
@@ -1511,7 +1925,7 @@ function setupFeedbackModalEvents() {
       if (state.feedbackTargetQid) {
         delete state.reviewFeedbacks[state.feedbackTargetQid];
         saveDraftToStorage();
-        renderQuestionList();
+        refreshAllViews();
         showToast("已清空该题意见", "info");
       }
       close();
@@ -1533,8 +1947,7 @@ function setupFeedbackModalEvents() {
         }
       }
       saveDraftToStorage();
-      updateHeaderStats();
-      renderQuestionList();
+      refreshAllViews();
       showToast(`已记录 ${qid} 的审阅意见`, "success");
       close();
     };
@@ -1573,27 +1986,59 @@ function setupEditModalEvents() {
         else state.selectedQuestionIds.delete(qid);
         const card = document.getElementById(`qcard-${qid}`);
         if (card) card.classList.toggle("selected", chk.checked);
-        updateBatchButton();
+        updateBatchBar();
       }
     });
 
     questionList.onclick = (e) => {
+      const jumpBtn = e.target.closest(".quality-dup-link");
+      if (jumpBtn) {
+        const targetId = jumpBtn.dataset.jumpQid;
+        if (targetId) {
+          state.filterStatus = "all";
+          state.filterQuality = "all";
+          state.filterScope = "all";
+          state.filterTopic = "all";
+          state.filterSubtopic = "all";
+          state.searchKeyword = targetId;
+          const si = document.getElementById("searchInput");
+          if (si) si.value = targetId;
+          refreshAllViews();
+        }
+        return;
+      }
+
+      const deleteBtn = e.target.closest(".btn-delete-card");
+      if (deleteBtn) {
+        handleDelete(deleteBtn.dataset.qid);
+        return;
+      }
+
+      const restoreBtn = e.target.closest(".btn-restore-card");
+      if (restoreBtn) {
+        handleRestore(restoreBtn.dataset.qid);
+        return;
+      }
+
       const copyBtn = e.target.closest(".btn-copy-card-code");
       if (copyBtn) {
         const q = state.questions.find((x) => x.id === copyBtn.dataset.qid);
         if (q) copyTextToClipboard(q.code || "", `题目 ${q.id} 的代码已复制！`);
         return;
       }
+
       const fbBtn = e.target.closest(".btn-feedback-card");
       if (fbBtn) {
         handleOpenFeedbackModal(fbBtn.dataset.qid);
         return;
       }
+
       const editBtn = e.target.closest(".btn-edit-card");
       if (editBtn) {
         handleOpenEdit(editBtn.dataset.qid);
         return;
       }
+
       const approveBtn = e.target.closest(".btn-approve-card");
       if (approveBtn) {
         handleApprove(approveBtn.dataset.qid);
@@ -1641,20 +2086,23 @@ function setupExportEvents() {
     };
   }
 
-  const handleExportFull = () => {
-    if (state.questions.length === 0) {
-      showToast("题库为空，无数据可导出", "error");
-      return;
-    }
-    const filename = `pydrill-questions-full-${getExportDateString()}.json`;
-    downloadJson(state.questions, filename);
-    showToast(`已导出整库 (${state.questions.length} 题)`, "success");
-  };
-
   const btnExportFull = document.getElementById("btnExportFull");
-  const btnExportFullToolbar = document.getElementById("btnExportFullToolbar");
-  if (btnExportFull) btnExportFull.onclick = handleExportFull;
-  if (btnExportFullToolbar) btnExportFullToolbar.onclick = handleExportFull;
+  if (btnExportFull) {
+    btnExportFull.onclick = () => {
+      const active = getActiveQuestions();
+      if (active.length === 0) {
+        showToast("在库题目为空，无数据可导出", "error");
+        return;
+      }
+      const filename = `pydrill-questions-full-${getExportDateString()}.json`;
+      downloadJson(active, filename);
+      const delCount = state.deletedIds.size;
+      const msg = delCount > 0
+        ? `已导出整库 (${active.length} 题，已剔除 ${delCount} 道待删题)`
+        : `已导出整库 (${active.length} 题)`;
+      showToast(msg, "success");
+    };
+  }
 }
 
 function validateQuestionItem(item, validTagNames) {
@@ -1789,18 +2237,15 @@ function setupImportEvents() {
       });
 
       saveDraftToStorage();
-      state.tagStats = computeTagStats(state.questions, state.tags);
-      updateHeaderStats();
-      renderTagStatsGrid();
-      renderActiveTagsBar();
-      renderQuestionList();
+      state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
+      refreshAllViews();
 
       if (reportBox) {
         reportBox.style.display = "block";
         reportBox.innerHTML = `
           <div style="font-size: 13.5px; font-weight: 600; margin-bottom: 6px;">🎉 导入完成</div>
           <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.6;">
-            • 覆盖更新: <b>${updatedCount}</b> 题 · 新增追加: <b>${addedCount}</b> 题 · 跳过: <b>${skippedCount}</b> 题 · 整库: <b>${state.questions.length}</b> 题
+            • 覆盖更新: <b>${updatedCount}</b> 题 · 新增追加: <b>${addedCount}</b> 题 · 跳过: <b>${skippedCount}</b> 题 · 整库: <b>${getActiveQuestions().length}</b> 题
           </div>
           ${
             invalidItems.length > 0
@@ -1823,18 +2268,16 @@ function setupImportEvents() {
           const parsed = JSON.parse(event.target.result);
           if (!Array.isArray(parsed)) throw new Error("JSON 必须为题目数组");
           state.questions = parsed;
+          state.deletedIds = new Set();
           saveDraftToStorage();
           try {
             const resTags = await fetch(`./data/tags.json?t=${Date.now()}`);
             if (resTags.ok) state.tags = await resTags.json();
           } catch {}
-          state.tagStats = computeTagStats(state.questions, state.tags);
+          state.tagStats = computeTagStats(getActiveQuestions(), state.tags);
           const offlineBanner = document.getElementById("offlineBanner");
           if (offlineBanner) offlineBanner.style.display = "none";
-          updateHeaderStats();
-          renderActiveTagsBar();
-          renderTagStatsGrid();
-          renderQuestionList();
+          refreshAllViews();
           showToast(`已从本地文件加载整库 (${state.questions.length} 题)`, "success");
         } catch (err) {
           showToast(`解析失败: ${err.message}`, "error");
@@ -1849,7 +2292,7 @@ function setupHeaderActions() {
   const btnClearDraft = document.getElementById("btnClearDraft");
   if (btnClearDraft) {
     btnClearDraft.onclick = () => {
-      if (state.isDraftLoaded && !confirm("确认清除浏览器本地草稿，并重新载入最新线上快照？")) return;
+      if (state.isDraftLoaded && !confirm("确认清除浏览器本地草稿（含待删记录与意见），并重新载入最新线上快照？")) return;
       clearStorageDraft();
       loadData(true);
     };
@@ -1883,6 +2326,7 @@ function setupHeaderActions() {
 
 function initApp() {
   applyFiltersFromUrl();
+  setupMoreMenuEvents();
   setupFilterEvents();
   setupEditModalEvents();
   setupFeedbackModalEvents();
@@ -1903,10 +2347,15 @@ if (typeof module !== "undefined" && module.exports) {
     isMarkedQuestion,
     hasNote,
     compareQuestions,
+    getActiveQuestions,
     getFilteredQuestions,
     computeTagStats,
+    collectReviewDecisions,
     handleApprove,
     handleBatchApprove,
+    handleDelete,
+    handleRestore,
+    handleBatchDelete,
     renderDropdownFilters,
     renderQuestionList,
   };

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PyDrill 题库管理台 (Admin 纯静态版)</title>
+  <title>PyDrill 题库审查台</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -13,36 +13,41 @@
     <div class="header-inner">
       <div class="brand">
         <h1>
-          PyDrill 题库审查管理台
-          <span class="badge-v2">纯静态版</span>
+          PyDrill 题库审查台
+          <span class="badge-v2">纯静态</span>
         </h1>
-        <p>免服务端 · 快照对比 · 精准筛选 · 原地审改 · 一键复制反馈</p>
+        <span class="draft-indicator" id="draftIndicator">📄 加载中...</span>
       </div>
 
+      <!-- 唯一状态切换入口 -->
       <div class="header-stats" id="headerStats">
         <span class="stat-pill active" data-status="all" id="statAll">全部 0</span>
-        <span class="stat-pill verified" data-status="verified" id="statVerified">已通过 0</span>
         <span class="stat-pill needs-review" data-status="needs_review" id="statNeedsReview">待重审 0</span>
-        <span class="stat-pill" data-status="draft" id="statDraft">草稿 0</span>
+        <span class="stat-pill verified" data-status="verified" id="statVerified">已通过 0</span>
+        <span class="stat-pill" data-status="draft" id="statDraft" style="display: none;">草稿 0</span>
+        <span class="stat-pill deleted-tab" data-status="deleted" id="statDeleted">🗑️ 待删 0</span>
       </div>
 
       <div class="header-actions">
-        <span class="draft-indicator" id="draftIndicator">📄 加载中...</span>
-        <button class="btn btn-sm" id="btnClearDraft" title="清除保存在浏览器中的工作副本并载入最新快照">
-          🗑️ 清草稿
+        <button class="btn btn-sm btn-primary" id="btnCopyReviewFeedback" title="将本轮删除、审核通过与留意见的题目整理为精简文本，直接粘贴发给 AI">
+          📋 复制反馈给AI <span id="feedbackChangeBadge"></span>
         </button>
-        <button class="btn btn-sm" id="btnToggleTagPanel">
-          🏷️ 标签看板 <span id="tagPanelArrow">▶</span>
-        </button>
-        <button class="btn btn-sm" id="btnOpenImportModal">
-          📥 导入
-        </button>
-        <button class="btn btn-sm" id="btnExportFull" title="下载内存中完整题库 JSON">
-          📦 导出整库
-        </button>
-        <button class="btn btn-sm btn-primary" id="btnRefresh" title="强制拉取线上最新快照（若有未导出草稿会先提示）">
-          🔄 拉取最新
-        </button>
+
+        <div class="more-menu-wrap">
+          <button class="btn btn-sm" id="btnMoreMenu" type="button" aria-expanded="false" aria-haspopup="true">
+            ⚙️ 更多 ▾
+          </button>
+          <div class="more-menu-popover" id="moreMenuPopover" style="display: none;">
+            <button class="menu-item" id="btnToggleTagPanel" type="button">🏷️ 标签分布看板</button>
+            <button class="menu-item" id="btnOpenImportModal" type="button">📥 导入 JSON</button>
+            <button class="menu-item" id="btnExportFull" type="button">📦 导出整库 JSON</button>
+            <button class="menu-item" id="btnExportFiltered" type="button">📤 导出当前筛选 (<span id="filteredExportCount">0</span>)</button>
+            <button class="menu-item" id="btnCopyFilterLink" type="button">🔗 复制筛选链接</button>
+            <div class="menu-divider"></div>
+            <button class="menu-item" id="btnRefresh" type="button">🔄 拉取线上最新</button>
+            <button class="menu-item menu-item-danger" id="btnClearDraft" type="button">🧹 清空本地草稿</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -81,154 +86,168 @@
       </div>
     </div>
 
-    <!-- 标签看板 (实时内存计算，默认折叠以节省审题空间) -->
-    <section class="card-panel" id="tagPanel">
-      <div class="panel-title-bar" style="margin-bottom: 0;">
+    <!-- 标签看板 (默认整块隐藏，从「⚙️ 更多」展开) -->
+    <section class="card-panel" id="tagPanel" style="display: none;">
+      <div class="panel-title-bar">
         <div class="panel-title">
           <span>📊 知识点标签权重与分布看板</span>
           <span class="form-tip" id="tagSummaryTip">计算中...</span>
         </div>
         <div style="display: flex; gap: 8px;">
           <button class="btn btn-sm" id="btnClearTagFilter">清空标签筛选</button>
+          <button class="btn btn-sm" id="btnCloseTagPanel">✕ 收起</button>
         </div>
       </div>
-      <div id="tagPanelBody" style="display: none; margin-top: 10px;">
-        <div class="form-tip" style="margin-bottom: 8px;">
-          💡 点击标签卡片可快速筛选；橙色为欠频优先出题，灰蓝色为已超份额。按住 Ctrl 或连续点击可组合交集筛选。
-        </div>
-        <div class="tag-stats-grid" id="tagStatsGrid">
-          <!-- 标签卡片动态插入 -->
-        </div>
+      <div class="form-tip" style="margin-bottom: 8px;">
+        💡 点击标签卡片可快速筛选；橙色为欠频优先出题，灰蓝色为已超份额。按住 Ctrl 或连续点击可组合交集筛选。
       </div>
+      <div class="tag-stats-grid" id="tagStatsGrid"></div>
     </section>
 
-    <!-- 筛选与搜索工具条 -->
+    <!-- 精简工具条 -->
     <section class="card-panel toolbar">
-      <div class="toolbar-row">
-        <div class="filter-group">
-          <span class="filter-label">状态:</span>
-          <button class="btn btn-sm active status-filter-btn" data-status="all">全部</button>
-          <button class="btn btn-sm status-filter-btn" data-status="needs_review">待重审</button>
-          <button class="btn btn-sm status-filter-btn" data-status="draft">草稿</button>
-          <button class="btn btn-sm status-filter-btn" data-status="verified">已通过</button>
-        </div>
-
-        <div class="filter-group">
-          <span class="filter-label">范围:</span>
-          <select id="scopeFilter" class="btn btn-sm">
-            <option value="all">全部范围</option>
-            <option value="prod">🌐 仅正式站</option>
-            <option value="v2_only">🧪 仅v2未上线</option>
-            <option value="official">📚 仅8个正式科目</option>
-            <option value="non_official">⚠️ 非8科候选</option>
-          </select>
-        </div>
-
+      <!-- 主操作行 -->
+      <div class="toolbar-primary-row">
         <div class="search-box">
           <span class="search-icon">🔍</span>
-          <input type="text" id="searchInput" class="search-input" placeholder="按题号(q104)、短标题、小节、题干、代码、选项、解析、改动备注(Gate1)搜索...">
+          <input type="text" id="searchInput" class="search-input" placeholder="搜索题号(q104)、标题、题干、代码、解析、质量点评...">
         </div>
 
-        <button class="btn btn-sm" id="btnResetAllFilters" title="清空所有筛选并恢复默认">🔄 重置筛选</button>
+        <select id="scopeFilter" class="select-sm" title="范围">
+          <option value="all">全部范围</option>
+          <option value="prod">🌐 仅正式站</option>
+          <option value="v2_only">🧪 仅v2未上线</option>
+          <option value="official">📚 仅8个正式科目</option>
+          <option value="non_official">⚠️ 非8科候选</option>
+        </select>
+
+        <select id="topicFilter" class="select-sm" title="科目">
+          <option value="all">全部科目</option>
+        </select>
+
+        <select id="subtopicFilter" class="select-sm" title="小节">
+          <option value="all">全部小节</option>
+        </select>
+
+        <button class="btn btn-sm" id="btnToggleAdvFilters" type="button" aria-expanded="false">
+          🎛️ 高级筛选 <span id="advFilterBadge"></span>
+        </button>
+
+        <button class="btn btn-sm" id="btnResetAllFilters" type="button" title="清空所有筛选并恢复默认" style="display: none;">
+          ↺ 重置
+        </button>
       </div>
 
-      <div class="toolbar-row">
-        <div class="filter-group">
-          <span class="filter-label">科目:</span>
-          <select id="topicFilter" class="btn btn-sm"><option value="all">全部科目</option></select>
-        </div>
+      <!-- 质量分级快捷条 (加载 quality-audit.json 后自动显示) -->
+      <div class="quality-tier-bar" id="qualityTierBar" style="display: none;">
+        <span class="filter-label">AI质检:</span>
+        <button class="tier-pill active" data-tier="all" id="tierPillAll">全部质检</button>
+        <button class="tier-pill tier-cd" data-tier="CD" id="tierPillCD">🔴 建议淘汰 C+D (0)</button>
+        <button class="tier-pill tier-d" data-tier="D" id="tierPillD">💀 D 烂题 (0)</button>
+        <button class="tier-pill tier-c" data-tier="C" id="tierPillC">⚠️ C 偏水 (0)</button>
+        <button class="tier-pill tier-b" data-tier="B" id="tierPillB">🔧 B 可修 (0)</button>
+        <button class="tier-pill tier-a" data-tier="A" id="tierPillA">✅ A 合格 (0)</button>
+        <button class="tier-pill tier-s" data-tier="S" id="tierPillS">🌟 S 精品 (0)</button>
+      </div>
 
-        <div class="filter-group">
-          <span class="filter-label">小节:</span>
-          <select id="subtopicFilter" class="btn btn-sm"><option value="all">全部小节</option></select>
-        </div>
+      <!-- 可折叠高级筛选抽屉 -->
+      <div class="adv-filter-drawer" id="advFilterDrawer" style="display: none;">
+        <div class="adv-filter-grid">
+          <label class="adv-field">
+            <span>质量等级</span>
+            <select id="qualityFilter" class="select-sm">
+              <option value="all">全部等级</option>
+              <option value="CD">🔴 建议淘汰 (C+D)</option>
+              <option value="D">💀 D · 一眼烂题</option>
+              <option value="C">⚠️ C · 偏水凑数</option>
+              <option value="B">🔧 B · 瑕瑜互见</option>
+              <option value="A">✅ A · 合格可用</option>
+              <option value="S">🌟 S · 精品好题</option>
+              <option value="unrated">未评级</option>
+            </select>
+          </label>
 
-        <div class="filter-group">
-          <span class="filter-label">题型:</span>
-          <select id="typeFilter" class="btn btn-sm"><option value="all">全部题型</option></select>
-        </div>
+          <label class="adv-field">
+            <span>题型</span>
+            <select id="typeFilter" class="select-sm"><option value="all">全部题型</option></select>
+          </label>
 
-        <div class="filter-group">
-          <span class="filter-label">难度:</span>
-          <select id="difficultyFilter" class="btn btn-sm"><option value="all">全部难度</option></select>
-        </div>
+          <label class="adv-field">
+            <span>难度</span>
+            <select id="difficultyFilter" class="select-sm"><option value="all">全部难度</option></select>
+          </label>
 
-        <div class="filter-group">
-          <span class="filter-label">来源:</span>
-          <select id="sourceFilter" class="btn btn-sm"><option value="all">全部来源</option></select>
-        </div>
+          <label class="adv-field">
+            <span>来源</span>
+            <select id="sourceFilter" class="select-sm"><option value="all">全部来源</option></select>
+          </label>
 
-        <div class="filter-group">
-          <span class="filter-label">入库:</span>
-          <select id="addedAtFilter" class="btn btn-sm"><option value="all">全部日期</option></select>
-        </div>
+          <label class="adv-field">
+            <span>入库日期</span>
+            <select id="addedAtFilter" class="select-sm"><option value="all">全部日期</option></select>
+          </label>
 
-        <div class="filter-group">
-          <span class="filter-label">备注:</span>
-          <select id="noteFilter" class="btn btn-sm">
-            <option value="all">全部</option>
-            <option value="has_note">有备注</option>
-            <option value="marked">标记题(重复/格式/多选)</option>
-          </select>
+          <label class="adv-field">
+            <span>备注/意见</span>
+            <select id="noteFilter" class="select-sm">
+              <option value="all">全部备注</option>
+              <option value="has_note">有改动备注</option>
+              <option value="has_feedback">有我的审阅意见</option>
+              <option value="marked">标记题(重复/格式/多选)</option>
+            </select>
+          </label>
+
+          <div class="adv-field">
+            <span>题号范围</span>
+            <div class="range-pair">
+              <input type="text" id="idRangeStart" class="range-input" placeholder="起 (q100)">
+              <span style="color:var(--muted);font-size:12px;">~</span>
+              <input type="text" id="idRangeEnd" class="range-input" placeholder="止 (q130)">
+            </div>
+          </div>
+
+          <label class="adv-field">
+            <span>排序方式</span>
+            <select id="sortFilter" class="select-sm">
+              <option value="id_asc">题号升序</option>
+              <option value="tier_asc">烂题优先 (D → S)</option>
+              <option value="tier_desc">精品优先 (S → D)</option>
+              <option value="id_desc">题号降序</option>
+              <option value="edited_desc">最近改动新→旧</option>
+              <option value="added_desc">入库日期新→旧</option>
+              <option value="added_asc">入库日期旧→新</option>
+            </select>
+          </label>
         </div>
       </div>
 
-      <div class="toolbar-row">
-        <div class="filter-group">
-          <span class="filter-label">题号:</span>
-          <input type="text" id="idRangeStart" class="range-input" placeholder="起 (q100)">
-          <span style="color:var(--muted);font-size:12px;">至</span>
-          <input type="text" id="idRangeEnd" class="range-input" placeholder="止 (q130)">
+      <!-- 计数 + 当前生效标签 + 上下文批量栏 -->
+      <div class="toolbar-meta-row">
+        <div class="meta-left">
+          <span id="resultCountText" class="result-count-text">正在载入题目列表...</span>
+          <div id="activeFilterChips" class="active-filter-chips"></div>
         </div>
 
-        <div class="filter-group">
-          <span class="filter-label">排序:</span>
-          <select id="sortFilter" class="btn btn-sm">
-            <option value="id_asc">题号升序</option>
-            <option value="id_desc">题号降序</option>
-            <option value="edited_desc">最近改动新→旧</option>
-            <option value="added_desc">入库日期新→旧</option>
-            <option value="added_asc">入库日期旧→新</option>
-          </select>
-        </div>
+        <div class="meta-right">
+          <div id="normalBatchControls" class="batch-controls">
+            <button class="btn btn-sm" id="btnSelectAllFiltered" type="button" title="勾选当前筛选出的全部题目">☑️ 全选当前</button>
+            <div id="batchSelectionBar" class="batch-selection-bar" style="display: none;">
+              <span id="batchSelCount" class="batch-sel-count">已选 0 题</span>
+              <button class="btn btn-sm btn-success" id="btnBatchApprove" type="button">✓ 批量通过</button>
+              <button class="btn btn-sm btn-danger" id="btnBatchDelete" type="button">🗑️ 批量删掉</button>
+              <button class="btn btn-sm" id="btnClearSelection" type="button">取消</button>
+            </div>
+          </div>
 
-        <div class="batch-actions" style="margin-left: auto;">
-          <button class="btn btn-sm" id="btnSelectAllFiltered" title="全选当前筛选出的所有题目">☑️ 全选筛选</button>
-          <button class="btn btn-sm" id="btnClearSelection" title="清空已选中的所有题目">◻️ 清空</button>
-          <button class="btn btn-sm btn-success" id="btnBatchApprove" disabled title="将选中的题目批量审核通过">✓ 批量通过 (0)</button>
-          <button class="btn btn-sm btn-primary" id="btnCopyReviewFeedback" title="将本轮审核通过与留意见的题目整理为精简文本，直接粘贴发给 AI">
-            📋 复制审核反馈发给AI <span id="feedbackChangeBadge"></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 标签组合筛选栏 -->
-      <div class="active-tags-bar" id="activeTagsBar" style="display: none;">
-        <span class="filter-label">已选组合标签 (必须同时包含):</span>
-        <div id="selectedTagChips" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
-        <span class="form-tip" style="margin-left: auto;" id="matchCountTip"></span>
-      </div>
-
-      <div class="toolbar-footer-row">
-        <span id="resultCountText">正在载入题目列表...</span>
-        <div class="export-actions">
-          <button class="btn btn-sm" id="btnCopyFilterLink" title="复制带当前筛选参数的直达链接">
-            🔗 复制当前筛选链接
-          </button>
-          <button class="btn btn-sm" id="btnExportFiltered" title="导出当前筛选出的题目为 JSON">
-            📤 导出筛选 (<span id="filteredExportCount">0</span>题)
-          </button>
-          <button class="btn btn-sm" id="btnExportFullToolbar" title="导出内存中全部题目为 JSON">
-            📦 导出整库
-          </button>
+          <div id="deletedBatchControls" class="batch-controls" style="display: none;">
+            <button class="btn btn-sm btn-success" id="btnRestoreAllDeleted" type="button">↩️ 全部恢复</button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- 题目卡片列表 -->
-    <section class="question-list" id="questionList">
-      <!-- 动态加载卡片 -->
-    </section>
+    <section class="question-list" id="questionList"></section>
   </main>
 
   <!-- 原地编辑模态框 -->
@@ -294,9 +313,7 @@
             <span>知识点标签 Tags (必须在 tags.json 内，限 1–2 个)</span>
             <span class="form-tip" id="editTagCountTip">已选 0 个</span>
           </label>
-          <div class="tag-selector-box" id="editTagSelector">
-            <!-- 标签选择芯片 -->
-          </div>
+          <div class="tag-selector-box" id="editTagSelector"></div>
         </div>
 
         <div class="form-group">
@@ -381,7 +398,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">具体修改意见</label>
-          <textarea id="feedbackInput" class="form-control" rows="3" placeholder="写下你希望怎么改，保存后点工具条「复制审核反馈发给AI」即可一次性发我"></textarea>
+          <textarea id="feedbackInput" class="form-control" rows="3" placeholder="写下你希望怎么改，保存后点右上角「复制反馈给AI」即可一次性发我"></textarea>
         </div>
       </div>
       <div class="modal-footer">
@@ -439,7 +456,6 @@
           </div>
         </div>
 
-        <!-- 导入执行结果报告 -->
         <div id="importReportBox" class="import-report-box" style="display: none;"></div>
       </div>
       <div class="modal-footer">

@@ -1,0 +1,2236 @@
+{
+  "generatedAt": "2026-12-15T09:13:34Z",
+  "rubricVersion": "v1",
+  "totalQuestions": 167,
+  "summary": {
+    "S": 34,
+    "A": 43,
+    "B": 34,
+    "C": 30,
+    "D": 26
+  },
+  "prodSummary": {
+    "S": 34,
+    "A": 41,
+    "B": 18,
+    "C": 14,
+    "D": 0
+  },
+  "v2OnlySummary": {
+    "S": 0,
+    "A": 2,
+    "B": 16,
+    "C": 16,
+    "D": 26
+  },
+  "items": {
+    "q001": {
+      "tier": "B",
+      "score": 72,
+      "verdict": "revise",
+      "tags": [
+        "优质入门",
+        "干扰项太水"
+      ],
+      "reason": "continue跳过单轮的经典入门题，但漏了最易混的break结果'H'，选项Hxlo和Helxlxo偏凑数。",
+      "suggestion": "将选项C（Hxlo）改为H（测把continue误作break），将选项A（Helxlxo）改为Hlxlxo（测漏看else导致原字符残留），同步更新hint。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q002": {
+      "tier": "S",
+      "score": 92,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "三行代码直击元组不可变的是元素引用而非嵌套列表内容，解析清晰、格式规范，手机刷题体验极佳。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q003": {
+      "tier": "S",
+      "score": 94,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "Python 头号经典坑，7行短码同时考透可变默认列表共享与返回同引用联动，B 选项 [1] [1, 2] 堪称神级干扰项。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q004": {
+      "tier": "S",
+      "score": 95,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "精准击中for...else遇break不执行的Python特有机制，四个选项构成完美2x2易错矩阵，零废项。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q005": {
+      "tier": "S",
+      "score": 94,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "四行代码同时打穿“元组能否+=”与“是否影响别名”两大误区，干扰项真实度拉满，与q067完美互补。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q006": {
+      "tier": "B",
+      "score": 72,
+      "verdict": "revise",
+      "tags": [
+        "心智模型",
+        "干扰项太水"
+      ],
+      "reason": "def 定义时求值考点核心，但 calc(2, 3) 得 6 一眼即知，B/C 瞬间出局，四选一退化成 A/D 二选一。",
+      "suggestion": "把第二次调用 calc(2, 3) 改为 calc(n)（输出 10 50），四个选项改为 10 50 / 20 100 / 20 50 / 10 100，消除两个水干扰项。",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q007": {
+      "tier": "S",
+      "score": 96,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "干扰项精妙"
+      ],
+      "reason": "反向切片教科书级好题，3行代码适配手机屏，三干扰项精准命中含尾、值与下标混淆、前大后小为空三大真实误区，解析直击本质。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q008": {
+      "tier": "S",
+      "score": 95,
+      "verdict": "keep",
+      "tags": [
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "引用赋值与切片浅拷贝的王牌对比题，5行代码干净利落，四选项呈完美2×2对称矩阵零猜题空间，直击Python对象模型核心。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q009": {
+      "tier": "S",
+      "score": 95,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "字典哈希与相等性经典神坑，5行代码直击1==True==1.0底层机制；2×2对称选项杜绝猜题，解析点透保留原键与覆盖值本质。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q010": {
+      "tier": "S",
+      "score": 96,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "用同一缺键串联get与setdefault，4行代码精准对比只读与写回差异；选项A/C直指两种高频误解，堪称手机刷题范本。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q011": {
+      "tier": "S",
+      "score": 93,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "Python 作用域第一经典坑，7行极简代码直击“编译期静态判定局部变量”本质，解析讲透根因，手机刷题必留精品。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q012": {
+      "tier": "S",
+      "score": 95,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "3行代码凝练 Python 闭包晚绑定头号经典坑，三个干扰项精准覆盖早绑定、锁初值与 range 上界误判，手机刷题顶级精品。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q013": {
+      "tier": "S",
+      "score": 93,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "Python面向对象头号经典陷阱：可变类属性列表经实例原地append后污染所有实例；代码短小精悍，解析点透未遮蔽本质，仅选项B略弱。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q014": {
+      "tier": "S",
+      "score": 91,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "精准击中多态与动态绑定核心心智：父类方法中的self仍指向子类实例，A选项hello A极易诱错，10行短码利落，解析到位。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q015": {
+      "tier": "A",
+      "score": 88,
+      "verdict": "keep",
+      "tags": [
+        "心智模型",
+        "优质入门"
+      ],
+      "reason": "10行代码清晰呈现 try/else/finally 无异常路径，直击易忽略 else 的常见盲区，仅选项 C 稍易排除。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q016": {
+      "tier": "S",
+      "score": 92,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "精准命中 finally 中 return 覆盖 try 返回值的经典暗坑，代码精炼，解析还补了 3.14 警告。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q017": {
+      "tier": "S",
+      "score": 95,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "极简三行直击字符串不可变核心，覆盖改成功、静默忽略与异常类型混淆三类新手误解，教科书级入门题。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q018": {
+      "tier": "S",
+      "score": 94,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "精准狙击调replace漏接返回值的实战高频坑，四个选项步步紧扣不可变心智模型，代码短小精悍。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q019": {
+      "tier": "S",
+      "score": 91,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "干扰项精妙"
+      ],
+      "reason": "五行代码利落考查嵌套循环中break仅跳出内层，四个选项呈2x2对称分布，无猜题破绽且适配手机屏。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q020": {
+      "tier": "S",
+      "score": 92,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "经典好坑"
+      ],
+      "reason": "两行代码直击单元素元组缺逗号变分组表达式的经典大坑，用__name__输出清爽利落，极适合手机快刷。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q021": {
+      "tier": "S",
+      "score": 92,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "三行代码还原二维列表乘法浅拷贝的Python头号血坑，干扰项精准踩中独立副本与索引错位误区。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q022": {
+      "tier": "S",
+      "score": 92,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "最纯净的==与is对比入门基石题，三行代码配2x2布尔组合，零废话、零干扰杂质，稳居同考点最优解。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q023": {
+      "tier": "A",
+      "score": 86,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "心智模型"
+      ],
+      "reason": "5行短码直击“无 return 默认返回 None”与“不自动返回末行表达式”两大新手误区，B/C 干扰项贴合入门直觉，可稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q024": {
+      "tier": "A",
+      "score": 85,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "4行短码清晰考查“跳过中间默认参数用关键字指定后续参数”，15 与 TypeError 两个干扰项非常贴合初学者误判，稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q025": {
+      "tier": "S",
+      "score": 95,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "7行极简代码考透 Python“传对象引用”本质：就地修改穿透而重赋值隔离，三干扰项精准覆盖传引用、传值拷贝与异常混淆。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q026": {
+      "tier": "S",
+      "score": 93,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "优质入门"
+      ],
+      "reason": "仅2行代码精准击中切片越界返回空列表的反直觉特性，三干扰项均贴合初学者心理，解析顺带对比下标越界，是极佳入门精品。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q027": {
+      "tier": "A",
+      "score": 88,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "就地排序返回None是Python头号高频坑，3行代码凝练、解析顺带对比sorted；仅D项报TypeError干扰力稍弱，稳留核心题。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q028": {
+      "tier": "S",
+      "score": 94,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "干扰项精妙",
+        "优质入门"
+      ],
+      "reason": "用len与a[-1]双维度直击append与extend之别，3行代码四选项构成完整2×2组合零废选项，手机刷题体验极佳。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q029": {
+      "tier": "A",
+      "score": 86,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "心智模型"
+      ],
+      "reason": "3行代码直击列表不可哈希不能做键的核心规则，借KeyError与TypeError区分加深异常认知；仅选项C略显凑数，整体扎实稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q030": {
+      "tier": "A",
+      "score": 85,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "心智模型"
+      ],
+      "reason": "2行代码精准戳破in同时查键值的新手直觉，四项布尔组合完全对称无破绽，解析顺带点出values()用法，是合格的L1基础好题。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q031": {
+      "tier": "B",
+      "score": 68,
+      "verdict": "revise",
+      "tags": [
+        "干扰项太水"
+      ],
+      "reason": "仅考update字面覆盖与新增略显平淡，len为4的两个干扰项偏水；漏掉了update就地修改且返回None这一真正高频坑，值得升级。",
+      "suggestion": "改为 `res = d.update({\"y\": 99, \"z\": 3})` 后打印 `res, d[\"y\"]`，选项围绕 `None` 与返回新字典的常见误解设计，瞬间把平庸入门题升级为高频好坑。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q032": {
+      "tier": "B",
+      "score": 73,
+      "verdict": "revise",
+      "tags": [
+        "心智模型",
+        "干扰项太水"
+      ],
+      "reason": "nonlocal 考点扎实，但首行写了全局 x = 1 却未打印验证，解析空谈“不影响全局”，且 A(1) 干扰项过于牵强。",
+      "suggestion": "让 outer() 返回 x 并改为 print(outer(), x)，选项改为 20 1 / 20 20 / 10 20 / 10 1，真正考透 nonlocal 与 global 差异并消灭弱项 A。",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q033": {
+      "tier": "A",
+      "score": 88,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "优质入门"
+      ],
+      "reason": "3行短码同时击中“Python for 无块级作用域”与 range 右开边界，NameError 与 5 两大干扰项极具代表性，入门佳作。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q034": {
+      "tier": "A",
+      "score": 89,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "3行极简代码与 q033 形成绝佳对照，精准考查 Python 3 列表推导式独立作用域不污染外层变量，解析点透版本差异。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q035": {
+      "tier": "A",
+      "score": 84,
+      "verdict": "keep",
+      "tags": [
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "借类变量实例计数器呈现属性查找链，a.count读到最新类变量2而非创建时快照1；1 2、0 2、1 1三个干扰项均贴合真实误解。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q036": {
+      "tier": "A",
+      "score": 88,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "优质入门",
+        "心智模型"
+      ],
+      "reason": "5行代码直击实例方法漏写self导致隐式多传1参报TypeError的高频坑，解析把绑定调用机制讲透了，仅选项B略弱，是极佳L1必刷题。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q037": {
+      "tier": "B",
+      "score": 65,
+      "verdict": "revise",
+      "tags": [
+        "干扰项太水",
+        "答案易猜"
+      ],
+      "reason": "考__str__魔术方法有价值，但代码明晃晃写着\"Box:\"，选项却缺默认对象地址表示，靠42与Box(42)凑数导致一眼看穿答案。",
+      "suggestion": "把凑数项 B 或 C 替换为默认对象表示（如 `<__main__.Box object at 0x...>`），与解析提到的易错点对齐；或升级为区分 `__str__` 与 `__repr__`（如 `print([b])`）或 `__str__` 返回非字符串报 `TypeError`。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q038": {
+      "tier": "B",
+      "score": 72,
+      "verdict": "revise",
+      "tags": [
+        "优质入门",
+        "干扰项太水"
+      ],
+      "reason": "代码精短、B项暗含 TypeError 误区，但标题主打“跳过 try 后续代码”，选项却漏设 ok 与 caught 同印项。",
+      "suggestion": "把偏水的选项 D（`ok`）替换为 `caught\\nok` 或 `ok\\ncaught`，使其真正对应解析中“误以为捕获后继续执行 try 剩余代码”的误区。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q039": {
+      "tier": "B",
+      "score": 68,
+      "verdict": "revise",
+      "tags": [
+        "干扰项太水",
+        "答案易猜"
+      ],
+      "reason": "父类捕获子类异常考点扎实，但三项报错对一项正常输出结构失衡，NameError 明显充数，且与 q099 考点部分重叠。",
+      "suggestion": "在 `except ValueError:` 后增加一个 `except MyErr:` 分支输出不同文案，升级为“父类分支遮蔽子类分支”考点，并删去 `NameError` 等水项以与 `q099` 拉开区分度。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q040": {
+      "tier": "A",
+      "score": 84,
+      "verdict": "keep",
+      "tags": [
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "直击 print(e) 只打印消息不带类名的真实误区，解析讲透 __str__ 与报错区别，仅 C 项略松。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q041": {
+      "tier": "B",
+      "score": 72,
+      "verdict": "revise",
+      "tags": [
+        "优质入门",
+        "干扰项太水"
+      ],
+      "reason": "字符串左闭右开切片入门好题，但原串Python首字母大写，选项C错写成小写pyth，低级笔误直接暴露干扰项。",
+      "suggestion": "将选项C的'pyth'修正为'Pyth'，使其与原串大小写一致，形成起始0/1与开闭区间的完整2x2干扰设计。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q042": {
+      "tier": "A",
+      "score": 82,
+      "verdict": "keep",
+      "tags": [
+        "优质入门"
+      ],
+      "reason": "用奇数终点7精准卡住range右开边界，代码简短、解析清晰，虽选项D略弱但整体扎实无硬伤，适合稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q043": {
+      "tier": "A",
+      "score": 86,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "干扰项精妙"
+      ],
+      "reason": "两行代码考透find未找到返回-1而非报错或False，解析顺带对比index方法，实用且无重复。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q044": {
+      "tier": "C",
+      "score": 45,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水"
+      ],
+      "reason": "纯直觉送分题几乎无易错点，选项catdogbird与两端加横线极假，且字符串操作小节已超10题上限。",
+      "suggestion": "建议直接删除以压缩小节题量；若重出，改考join真坑（如'-'.join([1,2])报TypeError或'-'.join('abc')逐字拼接）。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q045": {
+      "tier": "B",
+      "score": 73,
+      "verdict": "revise",
+      "tags": [
+        "经典好坑",
+        "干扰项太水"
+      ],
+      "reason": "考enumerate的start=1不跳过首元素很实用，但选项D（123）完全无视+ ch纯属凑数，白白浪费干扰位。",
+      "suggestion": "将选项D的'123'改为'a1b2c3'（考查新手把enumerate解包顺序(i, ch)记反），并更新对应hint。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q046": {
+      "tier": "B",
+      "score": 68,
+      "verdict": "revise",
+      "tags": [
+        "经典好坑",
+        "非8科"
+      ],
+      "reason": "命中初学者最常写的 if/elif 条件范围顺序遮蔽真坑，代码简练，但缺失元数据且脱离正式 8 科。",
+      "suggestion": "题目本身尚可，但当前不在正式 8 科范围内，建议暂缓或淘汰；若日后恢复条件分支科目，需补齐 `type`/`difficulty`/`subtopic` 并替换偏水的 `Fail` 选项。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q047": {
+      "tier": "C",
+      "score": 46,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "非8科"
+      ],
+      "reason": "本质只考 5<5 与 5<=5 的直白数学边界，除他语言背景误选 SyntaxError 外几乎无坑，且缺元数据并脱离 8 科。",
+      "suggestion": "题目偏水且当前不在正式 8 科范围内，建议暂缓或淘汰；若保留需改考真正的链式比较暗坑（如 `1 < 2 == True`）并补齐元数据。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q048": {
+      "tier": "B",
+      "score": 70,
+      "verdict": "revise",
+      "tags": [
+        "心智模型",
+        "非8科"
+      ],
+      "reason": "精准击中 Python 中 or 返回操作数本身而非布尔值 True 的核心机制，三干扰项均有效，但缺元数据且不在正式 8 科。",
+      "suggestion": "题目本身尚可，但当前不在正式 8 科范围内，建议暂缓或淘汰；若后续扩科收录，补全 `type`/`difficulty`/`subtopic` 即可直接启用。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q049": {
+      "tier": "B",
+      "score": 66,
+      "verdict": "revise",
+      "tags": [
+        "经典好坑",
+        "干扰项太水",
+        "非8科"
+      ],
+      "reason": "空列表为假与非空字符串 \"0\" 为真是高频好坑，但选项 C（0）绝不可能赋给 msg 明显充数，且缺元数据并脱离 8 科。",
+      "suggestion": "题目本身可改，但当前不在正式 8 科范围内，建议暂缓或淘汰；若后续启用，需把水项 `0` 替换为 `报错：TypeError` 并补齐元数据字段。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q050": {
+      "tier": "B",
+      "score": 71,
+      "verdict": "revise",
+      "tags": [
+        "心智模型",
+        "非8科"
+      ],
+      "reason": "巧妙对比 in 在列表查完整元素与字符串查子串的语义差异，短小直观，但缺元数据且当前不在正式 8 科范围内。",
+      "suggestion": "题目本身尚可，但当前不在正式 8 科范围内，建议暂缓或淘汰（若后续扩科或改归字符串/列表科目，补全 `type`/`difficulty`/`subtopic` 后质量可用）。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q051": {
+      "tier": "C",
+      "score": 48,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "干扰项太水",
+        "非8科"
+      ],
+      "reason": "if n % 2 的非零真值确有易错点，但选项 C（1）和 D（True）不可能成为 kind 的值，沦为二选一水题且不在 8 科。",
+      "suggestion": "两项废干扰项严重拉低区分度，且缺元数据、当前不在正式 8 科范围内，建议暂缓或淘汰；若重写应增加多分支输出替换掉 `1` 和 `True`。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q052": {
+      "tier": "C",
+      "score": 38,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "非8科"
+      ],
+      "reason": "x=2 时 if x>3 显然为假直接走 else，缩进清晰毫无悬念，几乎没有初学者会在这里踩坑，且缺元数据并脱离 8 科。",
+      "suggestion": "属于纯直读常识水题且不在正式 8 科范围内，建议直接淘汰；若真要考嵌套分支，应改为内层 else 归属或外层为真时的多路径判断。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q053": {
+      "tier": "C",
+      "score": 42,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "非8科"
+      ],
+      "reason": "\"yes\" if n > 5 else \"no\" 直读如英文，不懂 Python 也能秒选 no，缺训练价值且脱离 8 科。",
+      "suggestion": "考点过于浅白无阻力且当前不在正式 8 科范围内，建议淘汰；三元表达式应结合运算符优先级（如 `1 + 2 if False else 3`）才值得出题。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q054": {
+      "tier": "C",
+      "score": 36,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "答案易猜",
+        "非8科"
+      ],
+      "reason": "elif role.lower() == \"admin\" 直接把答案提示写在脸上，选项 D（Admin）纯充数，既水又脱离 8 科。",
+      "suggestion": "分支写法剧透答案、选项 D 无效且当前不在正式 8 科范围内，建议淘汰；字符串大小写敏感考点无需靠冗余分支包装。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q055": {
+      "tier": "C",
+      "score": 52,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "干扰项太水",
+        "非8科"
+      ],
+      "reason": "not 优先级高于 and 的考点本身不错，但选项 C（admin）与 D（False）从未赋给 role，硬凑成二选一且脱离 8 科。",
+      "suggestion": "题目考点本身尚可但现有干扰项过水（仅 A/B 有效），且缺元数据、当前不在正式 8 科范围内，建议暂缓或淘汰；若重构应改用多分支或直接打印布尔表达式。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q056": {
+      "tier": "C",
+      "score": 46,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "非8科",
+        "跨科重复",
+        "纯常识水题"
+      ],
+      "reason": "脱离8科体系且考点过于直白，字符串左闭右开切片已由q041覆盖，省略起点也已见于q057，难敌更精炼的同类题。",
+      "suggestion": "建议直接删除，不迁入已满额的列表/切片（切片索引与步长已10/10）；基础字符串切片与省略起点已有q041和q057覆盖。",
+      "dupOf": "q041",
+      "reviewer": "auditor-list"
+    },
+    "q057": {
+      "tier": "S",
+      "score": 91,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "2行代码精准拆解[:-1]与[-1]的初学者高频混淆，三干扰项分别命中单取末项、含尾与去头三大真实误区，入门精品。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q058": {
+      "tier": "A",
+      "score": 85,
+      "verdict": "keep",
+      "tags": [
+        "优质入门"
+      ],
+      "reason": "步长切片极简入门题，2行代码适配手机屏，A项[2,4,6]踩中从第2项开取的常见误解；仅D项[2,4]稍刻意，整体稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q059": {
+      "tier": "B",
+      "score": 68,
+      "verdict": "revise",
+      "tags": [
+        "非8科",
+        "优质入门",
+        "干扰项太水"
+      ],
+      "reason": "[::-1]是高频反转惯用法且与q007不重复，但落在非8科目录，且B项olh、C项oellh偏硬造，未击中真正易错点。",
+      "suggestion": "将干扰项B/C改为o（混淆[-1]）与hell（混淆[:-1]）或空串；建议归入列表/切片（注意小节≤10题上限，可替换切片索引与步长中偏水的q064或q159）。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q060": {
+      "tier": "A",
+      "score": 87,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "3行代码直击列表切片不等长赋值的特有机制，C项ValueError切中长度须相等的直觉误区，解析清晰，合格稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q061": {
+      "tier": "A",
+      "score": 83,
+      "verdict": "keep",
+      "tags": [
+        "优质入门"
+      ],
+      "reason": "3行代码清晰考查del删除切片区间，A项命中混淆被删段与剩余列表的常见错觉，手机端一眼可读，无硬伤可稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q062": {
+      "tier": "B",
+      "score": 74,
+      "verdict": "revise",
+      "tags": [
+        "非8科",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "2行代码打破元组不可切片、切片必返列表两大误区，三干扰项全员在线，唯一缺憾是落在非8科切片目录，极值得收编。",
+      "suggestion": "题面与选项本身优秀无需大改，建议归入列表/切片（注意小节≤10题上限，可替换切片索引与步长中偏水的q064或q159）。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q063": {
+      "tier": "D",
+      "score": 24,
+      "verdict": "delete",
+      "tags": [
+        "非8科",
+        "同科重复"
+      ],
+      "reason": "脱离8科且与列表/切片内q128高度重复（同考三参正步长切片），需脑补10元素range还漏掉含尾干扰项[3,5,7,9]，不如q128。",
+      "suggestion": "直接删除，保留同考三参正步长切片且干扰项更完整的q128（且切片索引与步长小节已达10题上限）。",
+      "dupOf": "q128",
+      "reviewer": "auditor-list"
+    },
+    "q064": {
+      "tier": "C",
+      "score": 48,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题"
+      ],
+      "reason": "本质只是基础切片[1:4]外包一层小学加法循环，毫无Python特有易错点，食之无味且白占已满额的切片小节名额。",
+      "suggestion": "建议删除或替换，将切片索引与步长小节宝贵名额让给更有心智模型价值的非8科优质题q062（元组切片）或改造后的q059。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q065": {
+      "tier": "D",
+      "score": 28,
+      "verdict": "delete",
+      "tags": [
+        "非8科",
+        "干扰项太水",
+        "答案易猜"
+      ],
+      "reason": "脱离8科且深度极浅，三干扰项g/den/n毫无迷惑性，最该设的差一位字母e/r全无，排除法一眼选d，难度还虚标为2。",
+      "suggestion": "直接删除，不值得迁入已满额的列表/切片；负索引与切片概念已有q057、q026、q115充分覆盖。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q066": {
+      "tier": "A",
+      "score": 82,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "两行代码明确考查元组index在重复元素时仅返首次下标，四个选项精准对应末位、计数与全下标误解。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q067": {
+      "tier": "S",
+      "score": 96,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "对照式代码一针见血拆穿列表+=原地修改与+新建对象的本质差异，四选项完全对称，本分片最佳神题。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q068": {
+      "tier": "A",
+      "score": 88,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "四行代码优雅考查多元赋值右侧先求值再同步解包的执行机制，选项A杀伤力极强，仅C/D略温和，可稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q069": {
+      "tier": "A",
+      "score": 86,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "将copy.copy、切片list()、推导式三种浅拷贝陷阱同台对比deepcopy，教研含金量极高，仅import copy略缩猜测面。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q070": {
+      "tier": "A",
+      "score": 84,
+      "verdict": "keep",
+      "tags": [
+        "心智模型",
+        "优质入门"
+      ],
+      "reason": "四行代码考查别名就地修改后==与is同为True，与q022独立列表形成正反互补，选项工整无硬伤。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q071": {
+      "tier": "A",
+      "score": 88,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "5行短码直击 Python 多返回值自动打包为元组的机制，三个干扰项（列表、无括号空格、仅返末值）均切中新手真实误区。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q072": {
+      "tier": "A",
+      "score": 84,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型"
+      ],
+      "reason": "4行代码精准考出“位置实参在关键字后”触发语法解析期 SyntaxError 而非运行时 TypeError，B(80) 与 C 迷惑性强。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q073": {
+      "tier": "S",
+      "score": 91,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "干扰项精妙"
+      ],
+      "reason": "4行短码精准击中“传 None 回退默认值”高频误区，三干扰项分别覆盖默认回退、空串省略与拼接报错，手机体验极佳。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q074": {
+      "tier": "B",
+      "score": 68,
+      "verdict": "revise",
+      "tags": [
+        "答案易猜",
+        "难度标错"
+      ],
+      "reason": "循环内 return 退出考点与干扰项扎实，但函数名 find_first_even 直接剧透答案 4，且难度标 2 偏高。",
+      "suggestion": "将函数名改为中性名（如 pick(nums) 或 check(nums)）消除剧透，并将 difficulty 由 2 下调为 1。",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q075": {
+      "tier": "S",
+      "score": 94,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "5行实战感极强的代码直击“*args 贪婪吸收位置参数、其后形参必须关键字传参”暗坑，三项干扰全是真实误判，精品好题。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q076": {
+      "tier": "A",
+      "score": 85,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "2行代码立住字典下标缺键报KeyError的核心心智，None、0、IndexError三干扰项精准踩中get混淆、默认计数和序列越界误区。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q077": {
+      "tier": "B",
+      "score": 68,
+      "verdict": "revise",
+      "tags": [
+        "答案易猜",
+        "难度标错"
+      ],
+      "reason": "for遍历字典默认取键的考点扎实且干扰项合理，但把收集列表命名为names直接剧透结果只能是人名；此外该考点属基础规则，难度标2偏高。",
+      "suggestion": "将变量 `names` 改为中性变量名 `res` 或 `result` 以消除命名剧透，同时将难度从 2 下调为 1，与同小节 `q030` 梯度保持一致。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q078": {
+      "tier": "A",
+      "score": 80,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "3行代码同时检验dict.pop的原地删除与返回对应值双重语义，干扰项精准覆盖误以为不删、返回None、返回键名三类常见误区。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q079": {
+      "tier": "A",
+      "score": 87,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "干扰项精妙"
+      ],
+      "reason": "频次统计惯用法极贴实战，get(f,1)+1多计坑与counts[f]+1报KeyError都很真实；微瑕在A项hint表述略松。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q080": {
+      "tier": "S",
+      "score": 91,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "3行字典推导式自然融合首字分组与同名键后值覆盖，D项“自动合并为列表”与B项“保留先值”极具杀伤力，解析清晰，适合手机秒刷。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q081": {
+      "tier": "A",
+      "score": 86,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "以 += 修改全局变量的真实场景切入，干扰项覆盖 nonlocal 混淆与 total = total 等新手典型试错，高质量补全入门题。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q082": {
+      "tier": "A",
+      "score": 86,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "心智模型"
+      ],
+      "reason": "6行代码直击新手“调函数不接返回值、在外部直访局部变量”高频错，干扰项覆盖 80.0 与异常类型混淆，解析实用。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q083": {
+      "tier": "A",
+      "score": 83,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "心智模型"
+      ],
+      "reason": "8行短码清晰呈现“函数内同名赋值仅遮蔽而不改全局”，干扰项 A(90) 与 D(UnboundLocalError) 抓住两类典型错觉。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q084": {
+      "tier": "S",
+      "score": 93,
+      "verdict": "keep",
+      "tags": [
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "9行短码将 LEGB 就近查找与局部遮蔽合二为一，四个选项构成完美 2×2 误区矩阵、零水项，解析透彻，精品稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q085": {
+      "tier": "A",
+      "score": 89,
+      "verdict": "keep",
+      "tags": [
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "同时考查“同一闭包保留状态”与“不同闭包环境独立”两层本质，A(20 5) 与 D(30 35) 干扰极佳，仅 B(35 5) 略弱。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q086": {
+      "tier": "A",
+      "score": 76,
+      "verdict": "keep",
+      "tags": [
+        "优质入门"
+      ],
+      "reason": "干净利落的L1入门补全题，用init和__new__构成真实易混干扰项，帮零基础建立双下划线初始化认知；深度较浅但定位准确。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q087": {
+      "tier": "S",
+      "score": 90,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "干扰项精妙",
+        "心智模型"
+      ],
+      "reason": "6行短码复刻漏写self.的真实Bug，score=score极具隐蔽性；100/None/NameError三干扰项层层设伏，解析透彻。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q088": {
+      "tier": "C",
+      "score": 45,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水"
+      ],
+      "reason": "仅直白演示子类能调用父类方法，毫无思维反转；选项B“在吃东西”和C“汪汪叫”纯属强行凑数，与同节q014相比索然无味。",
+      "suggestion": "建议删除或重出；若需保留继承入门坑点，改为“子类重写 `__init__` 却忘调 `super().__init__()` 导致访问父类属性报 `AttributeError`”，实战价值高出数倍。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q089": {
+      "tier": "A",
+      "score": 80,
+      "verdict": "keep",
+      "tags": [
+        "心智模型"
+      ],
+      "reason": "清晰考查super()在重写方法中复用父类逻辑，RecursionError直击与self递归的混淆点；整体扎实可用，深度未及MRO。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q090": {
+      "tier": "C",
+      "score": 46,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "难度标错",
+        "答案易猜"
+      ],
+      "reason": "挂着难度3的羊头卖小学加减法：transfer语义直接把w1减40、w2加40得60 70剧透到底，几乎检验不出对象引用传递的真正坑点。",
+      "suggestion": "建议删除重出；若想在难度 3 考查方法内对象参数的引用机制，应在方法内对比“修改 `target.balance`”与“重绑定 `target = Wallet(999)` 对外部 `w2` 无效”，才能真正考出引用心智。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q091": {
+      "tier": "A",
+      "score": 86,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "用密码校验场景考 raise 补全，throw/return/assert 三个干扰项各打一类真实误区，解析逐项拆解到位。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q092": {
+      "tier": "A",
+      "score": 87,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "6行极简代码同时检验 KeyError 与 IndexError 区分及未匹配异常向外传播，四个选项覆盖常见直觉误判。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q093": {
+      "tier": "A",
+      "score": 86,
+      "verdict": "keep",
+      "tags": [
+        "心智模型",
+        "优质入门"
+      ],
+      "reason": "循环内捕获异常继续迭代的最佳版本：数据极简免去心算负担，10/0/报错三项精准对应 break、回滚与崩溃误解。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q094": {
+      "tier": "B",
+      "score": 70,
+      "verdict": "revise",
+      "tags": [
+        "难度标错",
+        "干扰项太水"
+      ],
+      "reason": "多 except 与元组捕获场景实用，但难度标 3 明显虚高；两分支无继承关系谈不上“匹配顺序”，且选项 B（100）偏水。",
+      "suggestion": "将 `difficulty` 从 3 降至 2；标题改为“多 except 分支与元组捕获”；把弱干扰项 B（`100`）替换为 `报错：ValueError` 或 `None`。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q095": {
+      "tier": "B",
+      "score": 70,
+      "verdict": "revise",
+      "tags": [
+        "难度标错"
+      ],
+      "reason": "自定义异常与中断扣款副作用场景实用，但难度标 3 虚高（仅相当于 2），且 print(e) 与中断逻辑和 q040 较接近。",
+      "suggestion": "将 `difficulty` 从 3 调整为 2；`class LimitError(Exception): pass` 拆成两行符合 PEP 8；建议调整扣款与抛出顺序或加入 `finally` 以拉开与 `q040` 的区分度。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q096": {
+      "tier": "A",
+      "score": 80,
+      "verdict": "keep",
+      "tags": [
+        "优质入门"
+      ],
+      "reason": "代码短小清晰，扎实考察捕获 ZeroDivisionError 后的兜底赋值与后续语句继续执行，适合作为入门题稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q097": {
+      "tier": "C",
+      "score": 40,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水"
+      ],
+      "reason": "int(\"80\") 正常转整数跳过 except 输出 80，毫无反直觉易错点；无异常流程已有 q015，此题食之无味。",
+      "suggestion": "建议直接删除，或将输入改为有真实坑点的 `\"80.0\"`（`int(\"80.0\")` 抛 `ValueError`）重写以考察类型转换与异常捕获的结合。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q098": {
+      "tier": "A",
+      "score": 82,
+      "verdict": "keep",
+      "tags": [
+        "优质入门"
+      ],
+      "reason": "简明的代码补全题，用真实越界索引 scores[3] 辨析四大高频内置异常名，四项工整，入门价值扎实。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q099": {
+      "tier": "S",
+      "score": 91,
+      "verdict": "keep",
+      "tags": [
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "一题双考父类捕获与实例运行时类型保留，四个选项精准锁定 print(e)、未捕获、误认父类名三类典型错觉。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q100": {
+      "tier": "S",
+      "score": 93,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "精准击中“内层记录后单独 raise 重抛由外层接管”的真实工程模式，代码凝练，三干扰项全中要害。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q101": {
+      "tier": "B",
+      "score": 71,
+      "verdict": "revise",
+      "tags": [
+        "干扰项太水"
+      ],
+      "reason": "自定义异常存属性本身实用，但偏普通类读属性缺坑点，漏调 super().__init__ 属反模式，B 项偏水。",
+      "suggestion": "在 `__init__` 中补上规范的 `super().__init__(...)` 避免示范反模式；将偏水的 `None None` 改为 `报错：AttributeError` 或改考 `print(e, e.count)` 增强区分度。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q102": {
+      "tier": "C",
+      "score": 44,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水",
+        "同科重复"
+      ],
+      "reason": "与 q074 同考 return 立即终止函数，但死代码裸写于 return 下过于刻意，A(None)/C(100) 干扰牵强。",
+      "suggestion": "建议删除（保留改名后的 q074 即可覆盖“return 终止后续执行”，并给已满10题的小节瘦身）。",
+      "dupOf": "q074",
+      "reviewer": "auditor-func"
+    },
+    "q103": {
+      "tier": "C",
+      "score": 38,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "答案易猜"
+      ],
+      "reason": "空函数填 return 表达式的一眼水题，四项仅 D 带 return 关键字，毫无思维阻力，且与 q023 考点重叠。",
+      "suggestion": "建议删除或重出：改为输出判断题，函数内只 print 不 return，外部再 print(calc_total(20, 3))，考查输出两行 60 与 None。",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q104": {
+      "tier": "B",
+      "score": 71,
+      "verdict": "revise",
+      "tags": [
+        "干扰项太水",
+        "难度标错"
+      ],
+      "reason": "if 漏兜底 return 返 None 是高频真坑，A 选项很妙，但 B(正数 -1) 与 C(TypeError) 较水且难度偏高。",
+      "suggestion": "将 B 改为“正数”（误以为不返回就不输出）、C 改为“报错：SyntaxError”（误以为缺 else 语法错），并将 difficulty 调为 1。",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q105": {
+      "tier": "A",
+      "score": 80,
+      "verdict": "keep",
+      "tags": [
+        "心智模型",
+        "优质入门"
+      ],
+      "reason": "5行短码考查 Python 无函数提升、def 运行时绑定名称，A(95) 与 C(TypeError) 干扰有效，仅 B 稍弱。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q106": {
+      "tier": "C",
+      "score": 42,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水"
+      ],
+      "reason": "先乘后加属小学算术常识，选项C丢掉末尾符号、B颠倒优先级均太水，且本小节已超编、乘法考点与q149重叠。",
+      "suggestion": "建议直接删除以收口字符串操作小节；若重出，改考字符串乘以负数/0返回空串等真正易错边界。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q107": {
+      "tier": "C",
+      "score": 36,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水"
+      ],
+      "reason": "len('Python 3')纯属在手机上掰指头数字符数，选项D强拉C语言结束符凑数，食之无味且本小节严重超编。",
+      "suggestion": "建议直接删除；若需保留len考点，改为考转义字符长度（如len('a\\nb') == 3）或中文字符按码点计数。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q108": {
+      "tier": "S",
+      "score": 91,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "干扰项精妙"
+      ],
+      "reason": "三行代码巧借逗号串配分号分隔符，精准测试split未匹配返回单元素列表而非空列表或报错，干扰项全真。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q109": {
+      "tier": "B",
+      "score": 70,
+      "verdict": "revise",
+      "tags": [
+        "优质入门",
+        "干扰项太水",
+        "难度标错"
+      ],
+      "reason": "强类型禁止str与int直接相加是扎实入门点，但选项B（NO.num）荒谬一眼假，且难度标2偏高。",
+      "suggestion": "将选项B（NO.num）替换为'报错：SyntaxError'或'NO. 101'提升迷惑性，并将difficulty从2下调为1。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q110": {
+      "tier": "C",
+      "score": 42,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水"
+      ],
+      "reason": "给字典赋新值再立刻打印长度和该值，毫无思维阻力；选项A“2 85”纯属凑数，即便想反衬读报错写新增也过于平白。",
+      "suggestion": "建议直接删除；若需覆盖“读缺键报错 vs 写缺键新增”对比，应在同一短码中结合 `d[k] += 1` 报 `KeyError` 与直接赋值成功来出题，避免直白送分。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q111": {
+      "tier": "C",
+      "score": 40,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题"
+      ],
+      "reason": "仅考字典用中括号按键取值的最基础语法记忆，几乎零思考门槛，在已有q076等访问题的前提下存在感极弱，手机刷起来很水。",
+      "suggestion": "建议删除，把题位让给更有区分度的字典访问考点（如 `dict.get()` 区分键不存在与键值为 `None`，或 `keys()`/`values()` 视图随字典修改动态更新）。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q112": {
+      "tier": "C",
+      "score": 38,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题"
+      ],
+      "reason": "字符串区分大小写属通用编程常识，放进字典里毫无意外感；同小节已有q009与q113探讨键相等性机制，本题纯属凑数。",
+      "suggestion": "建议直接删除，或替换为真正有深度的字典键坑点（如含可变元素的元组 `(1, [2])` 不可哈希、或 `0 == False` 冲突）。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q113": {
+      "tier": "B",
+      "score": 65,
+      "verdict": "revise",
+      "tags": [
+        "心智模型",
+        "难度标错"
+      ],
+      "reason": "1与\"1\"不隐式互转对JS/JSON背景学习者有对照价值，但代码模板照搬q009却平淡得多，标难度2明显偏高。",
+      "suggestion": "将难度从 2 下调为 1，并改写为贴近 JSON 反序列化痛点的查询场景（如 `d = {\"1\": \"a\"}; print(d.get(1, \"无\"))`），摆脱与 `q009` 模板雷同的既视感。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q114": {
+      "tier": "B",
+      "score": 63,
+      "verdict": "revise",
+      "tags": [
+        "干扰项太水",
+        "难度标错"
+      ],
+      "reason": "考元组可做字典键能与q029形成正反对照，但选项B“1 起点”与D“KeyError”明显凑数，且纯数字元组标难度2偏高。",
+      "suggestion": "若保持入门定位，将难度降至 1 并重写 B/D 干扰项；更推荐升级为 `d[(1, [2])] = \"x\"` 考查“含可变元素的元组仍不可哈希报 `TypeError`”，直接撑起难度 2–3 含金量。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q115": {
+      "tier": "A",
+      "score": 86,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "3行填空精准入门负索引，A项len越界与C项-0等同0都是新手真实误区，解析逐项到位；仅D项fruits[1]略弱，稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q116": {
+      "tier": "A",
+      "score": 84,
+      "verdict": "keep",
+      "tags": [
+        "优质入门"
+      ],
+      "reason": "2行代码入门下标越界报错，与q026切片越界形成绝佳互补，辨析IndexError/KeyError/None切中新手盲区，干净稳留。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q117": {
+      "tier": "A",
+      "score": 86,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "心智模型"
+      ],
+      "reason": "三行代码直击元组不可下标赋值的入门核心，与q002形成进阶阶梯，选项与解析干净规范。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q118": {
+      "tier": "S",
+      "score": 94,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "两行代码直戳星号解包元组仍返回list的隐蔽盲区，选项A杀伤力十足，解析透彻，手机快刷极品题。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q119": {
+      "tier": "C",
+      "score": 48,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水"
+      ],
+      "reason": "“纯读全局变量做 100-15”几乎无反直觉阻力，选项 A(100) 凑数明显；无 global 访问的真正易错点已被 q120 更好覆盖。",
+      "suggestion": "建议删除或重出：改为函数定义后再将 discount 改为 20，考调用时动态读取新全局变量（输出 80 而非 85），与 q006 形成强对比。",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q120": {
+      "tier": "S",
+      "score": 91,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "心智模型",
+        "干扰项精妙"
+      ],
+      "reason": "7行短码直击“重绑定变量名 vs 就地改可变对象”本质差异，学完 global 极易误选 UnboundLocalError，解析透彻。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q121": {
+      "tier": "C",
+      "score": 36,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题"
+      ],
+      "reason": "小明改分不影响小红，完全顺着常识直觉走、零反转零坑点；同小节已有q013和q035深挖类与实例属性差异，本题毫无刷题价值。",
+      "suggestion": "建议直接删除。实例属性独立性通过 `q013`（共享可变类属性）与精修后的 `q139`（实例属性遮蔽）正反对照即可自然建立，无需单留纯常识送分题。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q122": {
+      "tier": "A",
+      "score": 78,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "干净利落的L1补全题，brand/Car.brand/this.brand三干扰项精准覆盖漏写self、混淆类属性和跨语言习惯误区。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q123": {
+      "tier": "D",
+      "score": 5,
+      "verdict": "delete",
+      "tags": [
+        "同科重复"
+      ],
+      "reason": "与线上已精修的q002代码、数值、考点100%完全相同，且报错选项仍为旧格式“代码报错 TypeError”，毫无保留价值。",
+      "suggestion": "直接删除，保留线上更规范的q002。",
+      "dupOf": "q002",
+      "reviewer": "auditor-str"
+    },
+    "q124": {
+      "tier": "D",
+      "score": 18,
+      "verdict": "delete",
+      "tags": [
+        "同科重复"
+      ],
+      "reason": "与线上q022高度重复，多出的a is c也已被q070覆盖；题干啰嗦且三项布尔组合信息熵弱于q022。",
+      "suggestion": "直接删除，保留线上更精炼且互补的q022与q070。",
+      "dupOf": "q022",
+      "reviewer": "auditor-str"
+    },
+    "q125": {
+      "tier": "A",
+      "score": 89,
+      "verdict": "keep",
+      "tags": [
+        "经典好坑",
+        "干扰项精妙",
+        "心智模型"
+      ],
+      "reason": "3行代码一箭三雕：无逗号圆括号非元组、列表乘法一维展开、不可变整数不连坐，反杀过度套用浅拷贝陷阱者，旧题中罕见精品。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q126": {
+      "tier": "B",
+      "score": 73,
+      "verdict": "revise",
+      "tags": [
+        "心智模型",
+        "干扰项精妙",
+        "非8科"
+      ],
+      "reason": "用函数打印副作用对称考察 or/and 短路求值，6行极简代码配 2×2 完整误区矩阵，可惜当前脱离正式 8 科且缺 subtopic。",
+      "suggestion": "题目本身质量优良，但当前不在正式 8 科范围内，建议暂缓或淘汰；若未来开设条件分支/运算符科目可优先保留并补全 `subtopic`、精简 hint。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q127": {
+      "tier": "C",
+      "score": 42,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "同科重复",
+        "干扰项太水"
+      ],
+      "reason": "核心sort()返None与inProd题q027高度重叠，强叠切片与拼接徒增手机心算量，且A项把[result]错展平，干扰项不严谨。",
+      "suggestion": "建议删除以压缩已超额的列表修改与拷贝小节（16/10），保留更凝练的q027；sorted不改原表考点交由改造后的q136承担。",
+      "dupOf": "q027",
+      "reviewer": "auditor-list"
+    },
+    "q128": {
+      "tier": "A",
+      "score": 82,
+      "verdict": "keep",
+      "tags": [
+        "优质入门",
+        "干扰项精妙"
+      ],
+      "reason": "2行代码扎实考查三参切片，C项精准设下步进恰好落到止位7的含尾陷阱，D项切中1-based误区，整体优于非8科重复题q063。",
+      "suggestion": "",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q129": {
+      "tier": "B",
+      "score": 71,
+      "verdict": "revise",
+      "tags": [
+        "经典好坑",
+        "干扰项太水"
+      ],
+      "reason": "巧设[-1,0,1,2]考pop按索引与remove按值删除，B项精妙；但A/C项与hint太水，白白浪费pop(1)误删值1的坑。",
+      "suggestion": "将A项改为[0, 1, 2]（误将pop(1)当删值1）、C项改为[1, 2, 0]（insert(2,0)插错位置），并重写对应hint直指具体错因。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q130": {
+      "tier": "D",
+      "score": 15,
+      "verdict": "delete",
+      "tags": [
+        "同科重复"
+      ],
+      "reason": "与 q025 结构完全雷同（仅改变量名与数值乘10），且干扰项 C 质量及 hint 精炼度均明显不如线上版 q025，属典型冗余旧题。",
+      "suggestion": "直接删除，保留更精炼且三干扰项均出色的 q025。",
+      "dupOf": "q025",
+      "reviewer": "auditor-func"
+    },
+    "q131": {
+      "tier": "D",
+      "score": 20,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "干扰项太水",
+        "小节错配"
+      ],
+      "reason": "无代码纯文字概念题，与手机刷代码题定位格格不入；选项B/D纯属硬编，反把{}是空字典非空集合的好坑埋成了平庸正确项C，且小节错配。",
+      "suggestion": "直接删除原题；若想保留 `{}` 空字典陷阱，重出为 2 行输出判断题 `x = {}; print(type(x).__name__)`，选项设为 `dict / set / tuple / list`，短小精悍直击核心。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q132": {
+      "tier": "D",
+      "score": 25,
+      "verdict": "delete",
+      "tags": [
+        "代码冗长",
+        "格式怪异",
+        "非8科"
+      ],
+      "reason": "题干超百字、代码15行且四选项皆为多行代码块，手机端极难阅读；用注释占位且依赖外部文件无法机审，孤立非8科。",
+      "suggestion": "强烈建议删除：题型与篇幅完全不适配手机碎片刷题，且 `文件读写` 全库仅此 1 题并脱离正式 8 科体系。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q133": {
+      "tier": "D",
+      "score": 18,
+      "verdict": "delete",
+      "tags": [
+        "逻辑硬伤",
+        "格式怪异",
+        "小节错配"
+      ],
+      "reason": "原多选题硬转单选致C、D均正确，高手选更Pythonic的D反被判错；标代码补全却无____，且与列表修改拷贝小节毫无关系。",
+      "suggestion": "直接删除以缓解列表修改与拷贝超额（16/10）；若重制必须破坏D项条件（如改>60）消除多解、修正题型或补____并另归小节。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q134": {
+      "tier": "B",
+      "score": 72,
+      "verdict": "revise",
+      "tags": [
+        "经典好坑",
+        "格式怪异",
+        "解析偏水"
+      ],
+      "reason": "巧用列表替换内嵌元组并借二维索引验别名生效，但选项D格式未统一、题干剧透且解析漏讲为何不报TypeError。",
+      "suggestion": "精简题干为“执行以下代码后，控制台打印的结果是？”；将选项D改为「报错：TypeError」；解析补充说明外层为列表故整体替换元组元素合法。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q135": {
+      "tier": "D",
+      "score": 22,
+      "verdict": "delete",
+      "tags": [
+        "同科重复",
+        "干扰项太水"
+      ],
+      "reason": "与正式库 q093 骨架和考点完全撞车，仅把列表拉长做 6 项加法，选项 C（14）提示“计算错误”纯充数，D 项文案不规范。",
+      "suggestion": "强烈建议删除，循环内捕获异常不中断考点保留更精炼的 `q093` 即可。",
+      "dupOf": "q093",
+      "reviewer": "auditor-exc"
+    },
+    "q136": {
+      "tier": "B",
+      "score": 67,
+      "verdict": "revise",
+      "tags": [
+        "心智模型",
+        "答案易猜",
+        "跨科重复"
+      ],
+      "reason": "对比append/sorted/replace是否改原值有价值，但D项漏4导致排除法可绕过sorted考点，且replace与q018重叠。",
+      "suggestion": "将D项改为[1, 2, 3, 4] hello world补齐2×2矩阵堵死排除法漏洞，删去代码空行；作为q027的反向互补留用，替代重复题q127。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q137": {
+      "tier": "B",
+      "score": 62,
+      "verdict": "revise",
+      "tags": [
+        "经典好坑",
+        "格式怪异",
+        "干扰项太水"
+      ],
+      "reason": "全库唯一考strip按字符集剥离的好坑，但选项误套单引号致机审stdout报错，且缺“误当子串致原串不变”核心干扰项。",
+      "suggestion": "去掉四个选项外层的单引号以匹配print真实输出（example）；将过水的选项D（''）改为www.example.com以测按子串匹配的常见误区。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q138": {
+      "tier": "D",
+      "score": 20,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "逻辑硬伤"
+      ],
+      "reason": "选项靠前导空格和中间双空格区分，手机端空白折叠后A与C肉眼难辨且触发机审重项报错，极不适合移动端四选一。",
+      "suggestion": "直接删除（本小节已超10题上限，无需为了平庸的strip+split+join组合硬改不可见空白题）。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q139": {
+      "tier": "B",
+      "score": 71,
+      "verdict": "revise",
+      "tags": [
+        "心智模型",
+        "干扰项太水"
+      ],
+      "reason": "全库唯一考实例赋值遮蔽类属性的宝藏考点，但用a1.x+a2.x求和掩盖各自取值，选项C配的hint胡说“漏加a1.x”，未精修不宜直接入库。",
+      "suggestion": "将最后一行改为 `print(a1.x, a2.x)`，选项改为 `50 100 / 100 100 / 10 100 / 50 50`，精准对应四类心智误区；同步重写 B/C 选项 hint（删去“漏加a1.x”谬论）并给解析补上行内代码格式，修完可升 A/S 入库。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q140": {
+      "tier": "D",
+      "score": 18,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "小节错配"
+      ],
+      "reason": "“数错几处”不适合手机四选一，代码含 SyntaxError 却归为报错判断，拼凑 = 与 append 返回 None 且与函数小节错配。",
+      "suggestion": "直接删除；若看重 result = result.append(num) 的陷阱，应单独做成 4 行短题归入「列表/切片」。",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q141": {
+      "tier": "D",
+      "score": 12,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "代码冗长",
+        "小节错配"
+      ],
+      "reason": "标为报错判断却不报错致机审红牌；“数错几处”+16行宽52代码不适配手机，且实考字符串方法与不可变性，严重偏离函数小节。",
+      "suggestion": "直接删除，无需保留（字符串不可变性已有 q018 等专项短题覆盖）。",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q142": {
+      "tier": "D",
+      "score": 10,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "代码冗长",
+        "小节错配"
+      ],
+      "reason": "25行宽57字符硬塞4个函数搞“数几个正确”，手机端阅读灾难；全对无聚焦陷阱，实为循环/排序/生成器大杂烩。",
+      "suggestion": "直接删除；若想考 sum(1 for ...) 或 sorted(key=lambda)，应拆为独立 3-5 行微题并归入对应科目。",
+      "dupOf": null,
+      "reviewer": "auditor-func"
+    },
+    "q143": {
+      "tier": "B",
+      "score": 63,
+      "verdict": "revise",
+      "tags": [
+        "经典好坑",
+        "解析偏水",
+        "难度标错"
+      ],
+      "reason": "4行融合正负逆切片与星号解包有水平，但D项hint算错账（含4和为16非14），B项hint敷衍，且难度标2偏低。",
+      "suggestion": "将B项(16)的hint改为含索引3元素4得b=[2,3,6,5]，D项14改为17（整表求和）或2（逆切片误判为空）；或直接print(b)减心算并将难度升至3。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q144": {
+      "tier": "D",
+      "score": 24,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "代码冗长",
+        "答案易猜"
+      ],
+      "reason": "手机端硬数20个字符加空格纯属折磨，滥用裸 except 反模式且强塞多重杂烩坑；四选项里唯独 22.0 是 1.1 倍数直接泄底。",
+      "suggestion": "强烈建议删除：既不适合手机四选一，又掺杂裸 `except:` 反模式与冗长故事题干，无保留价值。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q145": {
+      "tier": "C",
+      "score": 46,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水"
+      ],
+      "reason": "按部就班顺推循环翻倍即可，缺乏真正Python易错心智模型，选项A无视循环、B凭空聚类均偏假，且小节超编。",
+      "suggestion": "建议删除以控制字符串操作小节在10题以内，字符串乘法考点已有q149覆盖。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q146": {
+      "tier": "C",
+      "score": 42,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "干扰项太水",
+        "非8科"
+      ],
+      "reason": "虽含 if i % 2 真值考点，但逼用户在手机上心算 0..100 等差数列求和，C/D 全是“数值错误”水项且脱离正式 8 科。",
+      "suggestion": "手机端心算负担重、两干扰项敷衍、标题提浮点除法却未设 `51` 对比项，且当前不在正式 8 科范围内，建议淘汰。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q147": {
+      "tier": "D",
+      "score": 5,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "逻辑硬伤",
+        "同科重复"
+      ],
+      "reason": "原双空对应题强塞进单选导致两行stdout与单选答案冲突、机审报错且无法作答，两问又完全重复q022与q070。",
+      "suggestion": "直接删除，保留线上已拆分清晰的q022与q070。",
+      "dupOf": "q022",
+      "reviewer": "auditor-str"
+    },
+    "q148": {
+      "tier": "B",
+      "score": 68,
+      "verdict": "revise",
+      "tags": [
+        "经典好坑",
+        "干扰项太水",
+        "代码冗长"
+      ],
+      "reason": "同时考remove只删首个与1==True==1.0很有深度，但A项漏True自相矛盾，C项[3,5>2,1.0]离谱，循环也偏冗长。",
+      "suggestion": "将for+try循环精简为while 1 in ls: ls.remove(1)压至5行；把A项改为[3, 2, True, 1.0]，C项改为[3, 2, True]（以为1==1.0但!=True）。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q149": {
+      "tier": "B",
+      "score": 73,
+      "verdict": "revise",
+      "tags": [
+        "经典好坑",
+        "干扰项精妙",
+        "难度标错"
+      ],
+      "reason": "考ASCII大写小于小写与字符串整体重复，2x2选项工整；但'A'>'a'不区分大小写也能蒙对2，且难度标1偏低。",
+      "suggestion": "将s改为'Zpt'（使按字母表顺序误算会得3，封死蒙对漏洞），同步更新选项与解析；将difficulty由1调为2；淘汰重复题q167。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q150": {
+      "tier": "C",
+      "score": 48,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "干扰项太水",
+        "难度标错"
+      ],
+      "reason": "典型纸笔人肉心算题，让手机用户硬算n=10双重循环求和却只考45>45为False，几乎无Python机制收获且选项9太水。",
+      "suggestion": "建议删除或重构：若保留须将n缩至5、阈值改10大幅降心算量，并改考循环else或迭代修改等真正Python坑点。",
+      "dupOf": null,
+      "reviewer": "auditor-str"
+    },
+    "q151": {
+      "tier": "C",
+      "score": 48,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "同科重复"
+      ],
+      "reason": "与 q003 撞车（同考可变默认列表），传 mem=[] 后未再调 f(4) 验证默认列表是否重置，增量不足且 hint 偏长。",
+      "suggestion": "建议直接删除以保持小节精炼；若保留做进阶题，须在末尾补无参调用 f(4)（输出 1 3 3 7）或改考 None 哨兵修复方案，并精简 hint。",
+      "dupOf": "q003",
+      "reviewer": "auditor-func"
+    },
+    "q152": {
+      "tier": "C",
+      "score": 38,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "代码冗长",
+        "小节错配"
+      ],
+      "reason": "纯C语言风双层循环手算3×3矩阵对称对，毫无Python特有坑点，11行代码手机端纯靠眼力盯坐标，且无任何列表修改拷贝操作。",
+      "suggestion": "建议直接删除，释放严重超额的列表修改与拷贝小节空间（16/10）；二维列表考点交由更具Python味的浅拷贝题承担。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q153": {
+      "tier": "C",
+      "score": 45,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "同科重复",
+        "代码冗长",
+        "小节错配"
+      ],
+      "reason": "1==True与int==float和q148/q009重叠，含twenty等凑数噪音，9行代码却无列表修改考点。",
+      "suggestion": "建议删除以缩减超额小节（列表修改与拷贝16/10），保留直接考查list.remove行为且更聚焦的q148（修订干扰项后上线）。",
+      "dupOf": "q148",
+      "reviewer": "auditor-list"
+    },
+    "q154": {
+      "tier": "D",
+      "score": 25,
+      "verdict": "delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水",
+        "非8科"
+      ],
+      "reason": "全程无任何 Python 易错机制，纯手工模拟 5 轮小学加乘法；干扰项靠硬编算错 4*2=6 充数，且脱离正式 8 科。",
+      "suggestion": "强烈建议删除：零认知含金量的机械运算追踪题，不符合宁缺毋滥标准且不在正式 8 科体系内。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q155": {
+      "tier": "C",
+      "score": 43,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "同科重复",
+        "难度标错"
+      ],
+      "reason": "与 q012 撞车（同考循环闭包晚绑定），10行代码命名随意，D 缺“报错：”前缀，hint 偏长且难度 2 低于 q012。",
+      "suggestion": "建议直接删除去重；若要保留做互补进阶题，须改为考“默认参数 def y(x, i=i): 修复晚绑定”，统一 D 为“报错：NameError”，难度调 3 并精简 hint。",
+      "dupOf": "q012",
+      "reviewer": "auditor-func"
+    },
+    "q156": {
+      "tier": "B",
+      "score": 62,
+      "verdict": "revise",
+      "tags": [
+        "经典好坑",
+        "干扰项太水",
+        "小节错配"
+      ],
+      "reason": "2行借if i过滤0值巧考真假值与生成器求和，C项14精准击中误区；但A项12仅写“计算错误”、D项9牵强，且通篇无列表却归错小节。",
+      "suggestion": "将A项12改为5（漏算+1得1²+2²）、D项9改为29（误认range(3)含3得4+9+16）并重写hint；同时调整小节归属或改写为列表推导式（注意16/10上限）。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q157": {
+      "tier": "D",
+      "score": 8,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "逻辑硬伤",
+        "同科重复"
+      ],
+      "reason": "双空对应题硬录入单选，实际输出两行与标称单选答案冲突、机审报错且题干自相矛盾，考点与线上q070/q022高度重复。",
+      "suggestion": "直接删除，避免残废双选题污染移动端四选一体验。",
+      "dupOf": "q070",
+      "reviewer": "auditor-str"
+    },
+    "q158": {
+      "tier": "D",
+      "score": 22,
+      "verdict": "delete",
+      "tags": [
+        "同科重复",
+        "难度标错",
+        "非8科"
+      ],
+      "reason": "与 q146 高度雷同（同一 x=y=0 取模累加模板），手机端需逐项心算 8 轮步长加法体验差，难度标 1 失实且非 8 科。",
+      "suggestion": "强烈建议删除：与 `q146` 高度重复、计算繁琐且脱离正式 8 科体系。",
+      "dupOf": "q146",
+      "reviewer": "auditor-exc"
+    },
+    "q159": {
+      "tier": "C",
+      "score": 34,
+      "verdict": "replace_or_delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水",
+        "解析偏水"
+      ],
+      "reason": "取余循环凑列表再做极简nums[1:]求和，切片沦为挂件纯靠心算；C/D两项hint均敷衍写“计算错误”。",
+      "suggestion": "建议直接删除，把已满额的切片索引与步长名额让给真正考切片本质的题（如收编q062元组切片或改造后的q059）。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q160": {
+      "tier": "D",
+      "score": 26,
+      "verdict": "delete",
+      "tags": [
+        "同科重复",
+        "小节错配"
+      ],
+      "reason": "照搬 q093 的循环 try/int 模板，仅末尾硬塞与异常无关的 int(True)==1 抖机灵，还挤占小节上限。",
+      "suggestion": "强烈建议删除：异常处理主考点与 `q093` 重复，布尔转整型并非异常处理考点，且删去可缓解 `异常捕获与匹配` 满额压力。",
+      "dupOf": "q093",
+      "reviewer": "auditor-exc"
+    },
+    "q161": {
+      "tier": "D",
+      "score": 24,
+      "verdict": "delete",
+      "tags": [
+        "纯常识水题",
+        "干扰项太水",
+        "非8科"
+      ],
+      "reason": "号称考负数取模但 -3%3==0 是全语言通用常识，沦为人工扫 8 个数数整除；选项 D（7）纯充数，且脱离正式 8 科。",
+      "suggestion": "强烈建议删除：未能考到 Python 负数取模向负无穷取整的真正特性，本质是无坑数数题且不在正式 8 科内。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q162": {
+      "tier": "D",
+      "score": 12,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "代码冗长",
+        "题干歧义"
+      ],
+      "reason": "典型试卷式找哪行该改长题，12行带编号代码配长句选项极不适手机屏；考点杂糅且题干括号假设与切片代码脱节，毫不契合碎片刷题。",
+      "suggestion": "坚决删除。如需考察 `dict.items()` 解包遍历，单独出 4 行以内自包含短码输出题即可，彻底淘汰多行编号代码评估题型。",
+      "dupOf": null,
+      "reviewer": "auditor-dict"
+    },
+    "q163": {
+      "tier": "D",
+      "score": 20,
+      "verdict": "delete",
+      "tags": [
+        "同科重复",
+        "格式怪异"
+      ],
+      "reason": "小红书截图拼盘题，代码仅一行却把四段代码塞进长选项；考点逐条撞车q008/q028/q060，毫无留存价值。",
+      "suggestion": "直接删除，保留拆解更干净、适配手机刷题的单考点精品题q008、q028与q060，同时压降列表修改与拷贝小节超额。",
+      "dupOf": "q008",
+      "reviewer": "auditor-list"
+    },
+    "q164": {
+      "tier": "D",
+      "score": 10,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "逻辑硬伤",
+        "干扰项太水"
+      ],
+      "reason": "九段全注释代码数数题，机审执行stdout为空直接报错，原图无选项系AI硬补4/5/6/7且A/B项hint完全重复，手机端纯属折磨。",
+      "suggestion": "直接删除，完全不适合手机四选一；其涵盖的append/pop/remove/sort等方法拆分为独立微题远比九合一数数有效。",
+      "dupOf": null,
+      "reviewer": "auditor-list"
+    },
+    "q165": {
+      "tier": "D",
+      "score": 22,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "非8科"
+      ],
+      "reason": "原卷一题两问强拆出的残题，代码块仅两行定义无输出，选项为冗长纸质考卷“选正确项”格式，且集合不在正式 8 科。",
+      "suggestion": "强烈建议删除：拆分残题形态不适合手机刷题，且 `集合` 全库仅孤立 2 题并脱离正式 8 科体系。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q166": {
+      "tier": "D",
+      "score": 20,
+      "verdict": "delete",
+      "tags": [
+        "格式怪异",
+        "干扰项太水",
+        "非8科"
+      ],
+      "reason": "一题两问拆分残题，代码中残留完全未使用的死变量 s2；选项 C（0）和 D（引发错误）敷衍且格式不统一，孤立非 8 科。",
+      "suggestion": "强烈建议删除：存在拆分残留死代码、水干扰项且 `集合` 脱离正式 8 科体系。",
+      "dupOf": null,
+      "reviewer": "auditor-exc"
+    },
+    "q167": {
+      "tier": "D",
+      "score": 15,
+      "verdict": "delete",
+      "tags": [
+        "同科重复",
+        "难度标错"
+      ],
+      "reason": "与q149代码结构相似度0.919仅换字符串，且按字母表误解'e'<'Y'会得2竟不在选项中，质量不如改后的q149。",
+      "suggestion": "直接删除，保留并精修q149即可，顺带缓解字符串操作小节超编。",
+      "dupOf": "q149",
+      "reviewer": "auditor-str"
+    }
+  }
+}
